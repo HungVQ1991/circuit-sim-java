@@ -1,0 +1,54 @@
+.root {
+    -fx-font-size: 13px;
+}
+
+.pane-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.muted {
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 12px;
+}
+
+.error-text {
+    -fx-text-fill: #c92a2a;
+    -fx-font-size: 12px;
+}
+
+.invalid {
+    -fx-border-color: #c92a2a;
+    -fx-border-width: 1.5;
+}
+
+.state-label {
+    -fx-font-weight: bold;
+    -fx-padding: 0 8 0 8;
+}
+
+.time-label {
+    -fx-font-family: "monospace";
+    -fx-padding: 0 8 0 8;
+}
+
+.status-bar {
+    -fx-padding: 3 8 3 8;
+    -fx-background-color: #f1f3f5;
+    -fx-border-color: #dee2e6;
+    -fx-border-width: 1 0 0 0;
+}
+
+.palette-folder {
+    -fx-font-weight: bold;
+}
+
+.problem-error {
+    -fx-text-fill: #c92a2a;
+    -fx-font-weight: bold;
+}
+
+.problem-warning {
+    -fx-text-fill: #b35c00;
+    -fx-font-weight: bold;
+}

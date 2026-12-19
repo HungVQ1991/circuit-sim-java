@@ -1,7 +1,6 @@
 package circuitsim.engine.analog;
 
-/** Ideal switch: a very small resistance when closed, a very large one when open. */
-public class Switch extends AnalogElement {
+public final class Switch extends AnalogElement {
     static final double R_ON = 1e-3;
     static final double R_OFF = 1e9;
     private boolean initiallyClosed;

@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class ValuesTest {
+final class ValuesTest {
     @Test
     void parsesEngineeringSuffixes() {
         assertEquals(4700, Values.parse("4.7k"), 1e-9);

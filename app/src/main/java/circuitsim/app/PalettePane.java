@@ -20,9 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** Parts grouped into collapsible folders by category. Click a part, then click on the schematic to place it. */
 final class PalettePane extends VBox {
-    /** A folder row: category name and how many parts it shows. */
     private record Folder(String category, int count) {}
 
     private final TreeItem<Object> root = new TreeItem<>();
@@ -71,7 +69,6 @@ final class PalettePane extends VBox {
                 if (getItem() instanceof PartDef d) {
                     onPick.accept(d.id());
                 } else if (getTreeItem() != null && !isInside(e.getPickResult().getIntersectedNode(), getDisclosureNode())) {
-                    // A click anywhere on a folder row opens or closes it (the arrow already does so itself).
                     getTreeItem().setExpanded(!getTreeItem().isExpanded());
                 }
             });

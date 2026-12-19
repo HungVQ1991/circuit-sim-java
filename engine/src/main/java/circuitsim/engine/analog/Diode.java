@@ -1,7 +1,6 @@
 package circuitsim.engine.analog;
 
-/** Shockley diode (anode = pin 0, cathode = pin 1) solved with Newton-Raphson and junction voltage limiting. */
-public class Diode extends AnalogElement {
+public final class Diode extends AnalogElement {
     private static final double THERMAL_VOLTAGE = 0.025852;
     private static final double MAX_EXP_ARG = 40.0;
     private final double saturationCurrent;
@@ -9,10 +8,6 @@ public class Diode extends AnalogElement {
     private final double vCrit;
     private double vdLast;
 
-    /**
-     * @param saturationCurrent Is in amperes (1e-14 for a silicon diode)
-     * @param emission          emission coefficient n (1 for an ideal junction)
-     */
     public Diode(String name, int anode, int cathode, double saturationCurrent, double emission) {
         super(name, anode, cathode);
         if (!(saturationCurrent > 0) || !Double.isFinite(saturationCurrent)) {
@@ -45,7 +40,6 @@ public class Diode extends AnalogElement {
         m.current(n[0], n[1], id - gd * vd);
     }
 
-    /** SPICE-style pn-junction limiting keeps the exponential from overflowing between iterations. */
     private double limit(double vNew, double vOld, AnalogState s) {
         if (vNew > Math.max(vCrit, nVt) && Math.abs(vNew - vOld) > 2 * nVt) {
             double limited;

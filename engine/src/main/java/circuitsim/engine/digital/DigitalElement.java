@@ -2,10 +2,6 @@ package circuitsim.engine.digital;
 
 import java.util.Arrays;
 
-/**
- * A digital part connected to nets by index (-1 = unconnected). Subclasses read inputs and drive outputs
- * in {@link #evaluate}; the simulator re-evaluates a part only when one of its inputs changes.
- */
 public abstract class DigitalElement {
     private final String name;
     final int[] inputs;
@@ -40,16 +36,12 @@ public abstract class DigitalElement {
 
     boolean isCombinational() { return false; }
 
-    /** Recomputes outputs from inputs. */
     protected abstract void evaluate(DigitalSimulator sim);
 
-    /** Restores the initial internal state (flip-flop contents, switch position). */
     protected void reset() {}
 
-    /** Called at time 0 after reset; by default evaluates once so outputs get defined values. */
     protected void start(DigitalSimulator sim) { evaluate(sim); }
 
-    /** Timer callback requested with {@link DigitalSimulator#wakeAt}. */
     protected void wake(DigitalSimulator sim) {}
 
     protected final Logic in(DigitalSimulator sim, int i) {
@@ -65,6 +57,5 @@ public abstract class DigitalElement {
         sim.schedule(this, i, v, 0);
     }
 
-    /** The value this element currently drives on output i. */
     public Logic output(int i) { return driven[i]; }
 }

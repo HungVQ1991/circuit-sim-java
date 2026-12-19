@@ -3,7 +3,6 @@ package circuitsim.core.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A wire made of right-angle segments between consecutive points. Immutable. */
 public record Wire(List<Point> points) {
     public Wire {
         points = List.copyOf(points);
@@ -24,7 +23,6 @@ public record Wire(List<Point> points) {
         return new Wire(points.stream().map(p -> p.plus(dx, dy)).toList());
     }
 
-    /** True if p lies on the wire (on a vertex or inside a segment). */
     public boolean contains(Point p) {
         for (int i = 0; i + 1 < points.size(); i++) {
             if (onSegment(points.get(i), points.get(i + 1), p)) return true;
@@ -32,7 +30,6 @@ public record Wire(List<Point> points) {
         return false;
     }
 
-    /** True if p lies strictly inside a segment (not on a vertex). */
     public boolean passesThrough(Point p) {
         return contains(p) && !points.contains(p);
     }
@@ -45,10 +42,6 @@ public record Wire(List<Point> points) {
 
     private static boolean between(int v, int a, int b) { return v >= Math.min(a, b) && v <= Math.max(a, b); }
 
-    /**
-     * Builds a tidy wire through the given points: inserts an elbow wherever two consecutive points are
-     * not aligned, and drops duplicate and collinear points. Returns null if nothing is left.
-     */
     public static Wire route(List<Point> raw) {
         List<Point> pts = new ArrayList<>();
         for (Point p : raw) {
@@ -64,7 +57,6 @@ public record Wire(List<Point> points) {
             if (clean.size() >= 2) {
                 Point a = clean.get(clean.size() - 2), b = clean.getLast();
                 boolean collinear = (a.x() == b.x() && b.x() == p.x()) || (a.y() == b.y() && b.y() == p.y());
-                // Only merge when the middle point lies between (no back-tracking over itself).
                 if (collinear && onSegment(a, p, b)) clean.removeLast();
             }
             clean.add(p);

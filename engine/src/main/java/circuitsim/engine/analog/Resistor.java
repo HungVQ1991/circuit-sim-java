@@ -1,6 +1,6 @@
 package circuitsim.engine.analog;
 
-public class Resistor extends AnalogElement {
+public final class Resistor extends AnalogElement {
     private double resistance;
 
     public Resistor(String name, int a, int b, double resistance) {

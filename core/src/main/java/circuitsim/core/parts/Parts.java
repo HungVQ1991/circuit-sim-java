@@ -32,7 +32,6 @@ import static circuitsim.core.parts.PropertyDef.flag;
 import static circuitsim.core.parts.PropertyDef.number;
 import static circuitsim.core.parts.PropertyDef.positive;
 
-/** The catalogue of all parts. */
 public final class Parts {
     public static final String GROUND = "ground";
     public static final String VOLTAGE_PROBE = "voltage-probe";
@@ -40,7 +39,6 @@ public final class Parts {
     public static final String LAMP = "lamp";
     public static final String LED = "led";
 
-    /** Forward-voltage of LED colours at 10 mA. */
     public static final Map<String, Double> LED_COLORS = Map.of(
             "red", 1.8, "yellow", 2.0, "green", 2.1, "blue", 3.0, "white", 3.0);
 
@@ -64,8 +62,6 @@ public final class Parts {
     private static void register(PartDef d) {
         if (BY_ID.put(d.id(), d) != null) throw new IllegalStateException("Duplicate part " + d.id());
     }
-
-    // ---------------------------------------------------------------- bindings
 
     private static Binding fixed(AnalogElement e) {
         return new Binding() {
@@ -91,12 +87,9 @@ public final class Parts {
         return 0.01 / Math.exp(vf / (2 * 0.025852));
     }
 
-    // ---------------------------------------------------------------- catalogue
-
     static {
         PropertyDef delay = positive("delay", "Delay", "10n", "s");
 
-        // Analog
         register(new PartDef("resistor", "Resistor", "Analog", "R",
                 List.of(analog("a", 0, 0), analog("b", 4, 0)),
                 List.of(positive("resistance", "Resistance", "1k", "Ω")),
@@ -195,7 +188,6 @@ public final class Parts {
                 List.of(analog("in", 0, 0)), List.of(),
                 new int[] {0, -2, 2, 0}, NO_PATH, false, null, ctx -> Binding.NONE));
 
-        // Digital
         for (Gate.Type t : List.of(Gate.Type.AND, Gate.Type.OR, Gate.Type.XOR)) {
             register(new PartDef(t.name().toLowerCase(Locale.ROOT), t.name() + " gate", "Logic", "G",
                     List.of(in("A", 0, -1), in("B", 0, 1), out("Y", 4, 0)), List.of(delay),

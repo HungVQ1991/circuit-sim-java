@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** Shows and edits the selected part's properties and its live readings. */
 final class PropertiesPane extends VBox {
     private final Document doc;
     private final SimulationController sim;

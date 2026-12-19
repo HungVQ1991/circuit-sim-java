@@ -18,8 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Reference circuits compared with hand calculation (1% tolerance, as required). */
-class AnalogSolverTest {
+final class AnalogSolverTest {
     private static String[] names(int n) {
         String[] s = new String[n];
         for (int i = 0; i < n; i++) s[i] = i == 0 ? "GND" : "N" + i;
@@ -43,7 +42,6 @@ class AnalogSolverTest {
         s.solveDc();
         assertWithin1Percent(10 * 10_000 / 14_700.0, s.voltage(2));
         assertWithin1Percent(10 / 14_700.0, s.current(r1));
-        // The source delivers the current, so current into its + pin is negative.
         assertWithin1Percent(-10 / 14_700.0, s.current(v));
     }
 
@@ -186,7 +184,6 @@ class AnalogSolverTest {
 
     @Test
     void opAmpRecoversFromSaturation() throws Exception {
-        // Non-inverting amp (gain = 2) driven at 10 V (saturated at +15 V) and then 1 V (linear 2 V).
         var v = new VoltageSource("V1", 1, 0, new Waveform.Dc(10));
         var op = new OpAmp("U1", 1, 2, 3, 1e5, 15, -15);
         AnalogSolver s = solver(4, v, op, new Resistor("Rf", 3, 2, 10_000), new Resistor("Rg", 2, 0, 10_000));
@@ -206,9 +203,7 @@ class AnalogSolverTest {
         var r2 = new Resistor("R2", 3, 0, 1000);
         AnalogSolver s = solver(4, v, d, r, sw, r2);
         s.solveDc();
-        // KCL: diode reverse current must match resistor current (no GMIN discrepancy).
         assertEquals(s.current(d), s.current(r) + s.current(sw), 1e-15);
-        // Forward diode + open switch high dynamic range must not false-singularize LuSolver.
         var v2 = new VoltageSource("V2", 1, 0, new Waveform.Dc(5));
         AnalogSolver s2 = solver(4, v2, new Diode("D2", 1, 2, 1e-14, 1), new Resistor("R3", 2, 0, 10),
                 new Switch("S2", 2, 3, false), new Resistor("R4", 3, 0, 1000));
@@ -225,8 +220,6 @@ class AnalogSolverTest {
 
     @Test
     void positiveFeedbackSchmittTriggerSwitchesCleanly() throws Exception {
-        // Non-inverting Schmitt trigger: v+ = (vIn * 90k + vOut * 10k) / 100k, v- = 0, rails +-15 V.
-        // Upper threshold +1.67 V, lower threshold -1.67 V.
         var vin = new VoltageSource("V1", 1, 0, new Waveform.Sine(3, 100, 0));
         var op = new OpAmp("U1", 2, 0, 3, 1e5, 15, -15);
         AnalogSolver s = solver(4, vin, op,
@@ -245,7 +238,6 @@ class AnalogSolverTest {
 
     @Test
     void failedLinearStepDoesNotAdvanceSolverTime() {
-        // An ungrounded/singular element that only fails on transient? Test dt=0 rejection & singular branch time preservation.
         var s = solver(2,
                 new VoltageSource("V1", 1, 0, new Waveform.Dc(5)),
                 new VoltageSource("V2", 1, 0, new Waveform.Dc(3)));

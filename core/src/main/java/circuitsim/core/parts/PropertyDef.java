@@ -2,16 +2,11 @@ package circuitsim.core.parts;
 
 import java.util.List;
 
-/** An editable property of a part, with its default and validation rule. */
 public record PropertyDef(String key, String label, String defaultValue, String unit, Kind kind, List<String> choices) {
     public enum Kind {
-        /** Any number. */
         NUMBER,
-        /** A number greater than zero. */
         POSITIVE,
-        /** "true" or "false". */
         BOOLEAN,
-        /** One of {@link #choices()}. */
         CHOICE
     }
 
@@ -35,7 +30,6 @@ public record PropertyDef(String key, String label, String defaultValue, String 
         return new PropertyDef(key, label, choices.getFirst(), "", Kind.CHOICE, choices);
     }
 
-    /** Returns null if the text is acceptable, otherwise a message explaining what to enter. */
     public String validate(String text) {
         if (text == null) return "Enter a value.";
         String trimmed = text.strip();

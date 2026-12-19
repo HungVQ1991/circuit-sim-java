@@ -4,7 +4,6 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Parses and formats engineering values such as 4.7k, 10u, 2M or 100mA. */
 public final class Values {
     private static final Pattern NUMBER = Pattern.compile(
             "\\s*([+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?)\\s*(meg|MEG|Meg|[fpnuµ\u03BCmkKMGT])?\\s*"
@@ -12,7 +11,6 @@ public final class Values {
 
     private Values() {}
 
-    /** @throws IllegalArgumentException with a message a student can act on */
     public static double parse(String text) {
         if (text == null || text.isBlank()) throw new IllegalArgumentException("Enter a value.");
         Matcher m = NUMBER.matcher(text);
@@ -45,7 +43,6 @@ public final class Values {
 
     private static final String[] PREFIXES = {"f", "p", "n", "µ", "m", "", "k", "M", "G", "T"};
 
-    /** Formats with three significant digits and an SI prefix, e.g. "4.70 kΩ" or "-12.0 mA". */
     public static String format(double v, String unit) {
         if (Double.isNaN(v)) return "—";
         if (!Double.isFinite(v)) return v > 0 ? "∞" : "-∞";

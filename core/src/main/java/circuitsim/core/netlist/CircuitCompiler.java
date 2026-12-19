@@ -23,9 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** Checks a circuit and turns it into a {@link CompiledCircuit}. */
 public final class CircuitCompiler {
-    /** The result of compiling: problems found, and the runnable circuit if there were no errors. */
     public record Result(List<Problem> problems, CompiledCircuit compiled) {
         public Result {
             problems = List.copyOf(problems);
@@ -44,7 +42,6 @@ public final class CircuitCompiler {
         };
     }
 
-    /** Only runs the checks. */
     public static List<Problem> check(Circuit circuit) {
         return new Run(circuit).analyse();
     }
@@ -58,7 +55,6 @@ public final class CircuitCompiler {
         return new Result(all, compiled);
     }
 
-    /** Reads validated property values of one component. */
     static class PropertyReader implements BuildContext {
         private final PartDef def;
         private final Component component;
@@ -214,7 +210,6 @@ public final class CircuitCompiler {
             for (Component c : parts) {
                 PartDef def = Parts.get(c.type());
                 for (int i = 0; i < def.pins().size(); i++) {
-                    // Unused logic outputs (such as Q̅) are normal and not worth a warning.
                     PinDef.Kind kind = def.pins().get(i).kind();
                     if (kind == PinDef.Kind.DIGITAL_OUT) continue;
                     if (loose.contains(new Connectivity.PinRef(c.id(), i))) {
@@ -226,7 +221,6 @@ public final class CircuitCompiler {
             }
             if (problems.stream().anyMatch(Problem::isError)) return problems;
 
-            // Shorted sources, op-amp outputs, and loops of ideal voltage sources make the equations unsolvable.
             int[] loopSet = new int[analogCount + 1];
             for (int i = 0; i < loopSet.length; i++) loopSet[i] = i;
             for (Component c : parts) {
@@ -259,7 +253,6 @@ public final class CircuitCompiler {
                 }
             }
 
-            // Every analog node needs a DC path to ground, or its voltage is undefined.
             int[] dcSet = new int[analogCount + 1];
             for (int i = 0; i < dcSet.length; i++) dcSet[i] = i;
             for (Component c : parts) {

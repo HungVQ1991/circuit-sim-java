@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class DigitalSimulatorTest {
+final class DigitalSimulatorTest {
     private static final double DELAY = 1e-9;
 
     @Test
@@ -43,7 +43,6 @@ class DigitalSimulatorTest {
 
     @Test
     void floatingInputGivesUnknownOutput() throws Exception {
-        // net 0: driven by switch; net 1: floating; net 2: AND output
         DigitalSimulator sim = new DigitalSimulator(3);
         sim.add(new LogicInput("S1", 0, true));
         sim.add(new Gate("G1", Gate.Type.AND, new int[] {0, 1}, 2, DELAY));
@@ -55,7 +54,6 @@ class DigitalSimulatorTest {
 
     @Test
     void fullAdderTruthTable() throws Exception {
-        // nets: 0 A, 1 B, 2 Cin, 3 A^B, 4 SUM, 5 A&B, 6 (A^B)&Cin, 7 COUT
         DigitalSimulator sim = new DigitalSimulator(8);
         LogicInput a = new LogicInput("A", 0, false), b = new LogicInput("B", 1, false), c = new LogicInput("C", 2, false);
         sim.add(a);
@@ -126,7 +124,6 @@ class DigitalSimulatorTest {
 
     @Test
     void ringOscillatorWithDelayRuns() throws Exception {
-        // An AND+NOT feedback loop oscillates once enabled, because each gate delay is greater than 0.
         DigitalSimulator ring = new DigitalSimulator(3);
         LogicInput enable = new LogicInput("EN", 1, false);
         ring.add(enable);
@@ -175,10 +172,10 @@ class DigitalSimulatorTest {
         sim.add(g);
         sim.reset();
         sim.runUntil(10e-9);
-        in.set(sim, true); // schedules HIGH at t = 110 ns
+        in.set(sim, true);
         sim.runUntil(20e-9);
         g.setDelay(5e-9);
-        in.set(sim, false); // cancels 110 ns HIGH, schedules LOW at t = 25 ns
+        in.set(sim, false);
         sim.runUntil(150e-9);
         assertEquals(LOW, sim.value(1));
         in.set(sim, true);
@@ -202,11 +199,11 @@ class DigitalSimulatorTest {
     @Test
     void liveClockFrequencyChangeReschedulesImmediately() throws Exception {
         DigitalSimulator sim = new DigitalSimulator(1);
-        Clock clk = new Clock("CLK", 0, 0.01); // 50 s half-period
+        Clock clk = new Clock("CLK", 0, 0.01);
         sim.add(clk);
         sim.reset();
         sim.runUntil(1e-3);
-        clk.setFrequency(1000, sim); // 0.5 ms half-period
+        clk.setFrequency(1000, sim);
         sim.runUntil(1.6e-3);
         assertEquals(HIGH, sim.value(0));
     }
@@ -214,12 +211,12 @@ class DigitalSimulatorTest {
     @Test
     void nextEventTimeDiscardsCancelledClockWakes() throws Exception {
         DigitalSimulator sim = new DigitalSimulator(1);
-        Clock clk = new Clock("CLK", 0, 1000); // wake at 0.5 ms
+        Clock clk = new Clock("CLK", 0, 1000);
         sim.add(clk);
         sim.reset();
         sim.runUntil(1e-6);
         assertEquals(0.5e-3, sim.nextEventTime(), 1e-12);
-        clk.setFrequency(1, sim); // new wake at 1e-6 + 0.5 s; old 0.5 ms wake must be ignored
+        clk.setFrequency(1, sim);
         assertEquals(1e-6 + 0.5, sim.nextEventTime(), 1e-9);
     }
 }

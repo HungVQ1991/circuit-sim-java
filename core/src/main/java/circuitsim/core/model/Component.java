@@ -5,10 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * A placed part. Immutable: edits create a new instance, which makes undo snapshots cheap.
- * Property values keep the text the user typed (for example "4.7k").
- */
 public record Component(String id, String type, int x, int y, int rotation, Map<String, String> properties) {
     public Component {
         if (id == null || id.isBlank()) throw new IllegalArgumentException("Component id must not be blank");

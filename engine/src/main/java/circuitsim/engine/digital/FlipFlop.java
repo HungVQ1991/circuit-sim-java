@@ -1,10 +1,6 @@
 package circuitsim.engine.digital;
 
-/**
- * Rising-edge flip-flops. Q starts at 0.
- * D type: inputs D, CLK. JK type: inputs J, CLK, K. Outputs Q, Q̅.
- */
-public class FlipFlop extends DigitalElement {
+public final class FlipFlop extends DigitalElement {
     public enum Type { D, JK }
 
     private final Type type;

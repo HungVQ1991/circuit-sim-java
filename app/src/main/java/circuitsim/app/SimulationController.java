@@ -10,14 +10,9 @@ import circuitsim.engine.SimulationException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Runs the simulation on the JavaFX thread. {@link #tick()} is called once per frame and does at most
- * {@link #BUDGET_NS} of work, so the window stays responsive. Results are exposed as immutable snapshots.
- */
 final class SimulationController {
     enum State { STOPPED, RUNNING, PAUSED, FAILED }
 
-    /** Called when the state or problems change. */
     interface Listener {
         void stateChanged(State state, String message, List<Problem> problems);
     }
@@ -39,15 +34,11 @@ final class SimulationController {
 
     boolean isActive() { return state == State.RUNNING || state == State.PAUSED; }
 
-    /** Latest results, or null when there are none (stopped, or after an error). */
     Snapshot latest() { return latest; }
 
     CompiledCircuit compiled() { return compiled; }
 
-    /** True if the running simulation was built from this document revision. */
     boolean matches(long docRevision) { return compiled != null && revision == docRevision; }
-
-    // ------------------------------------------------------------ commands
 
     void run(Circuit circuit, long docRevision) {
         if (state == State.RUNNING) return;
@@ -61,7 +52,6 @@ final class SimulationController {
         setState(State.PAUSED, "Paused");
     }
 
-    /** Stops and discards the simulation; values return to their initial state. */
     void reset(String message) {
         compiled = null;
         revision = -1;
@@ -70,7 +60,6 @@ final class SimulationController {
         setState(State.STOPPED, message == null ? "Stopped" : message, List.of());
     }
 
-    /** Flips a switch in the running or paused simulation. */
     void toggle(String componentId) {
         if (!isActive() || compiled == null) return;
         compiled.toggle(componentId);
@@ -79,7 +68,6 @@ final class SimulationController {
 
     void shutdown() { reset(null); }
 
-    /** Advances the simulation by one frame's worth of circuit time. Called by the UI's AnimationTimer. */
     void tick() {
         if (state != State.RUNNING || compiled == null) return;
         CompiledCircuit cc = compiled;
@@ -106,8 +94,6 @@ final class SimulationController {
         }
     }
 
-    // ------------------------------------------------------------ internals
-
     private boolean ensureCompiled(Circuit circuit, long docRevision) {
         if (compiled != null && revision == docRevision && state != State.FAILED) return true;
         reset(null);
@@ -129,9 +115,8 @@ final class SimulationController {
     }
 
     private void fail(SimulationException e) {
-        latest = null; // never show values from a failed step
+        latest = null;
         List<String> ids = new ArrayList<>();
-        // Element names are component ids, so the part can be highlighted.
         if (e.culprit() != null) ids.add(e.culprit());
         Problem p = Problem.error(e.getMessage(), e.hint() == null ? "" : e.hint(), ids);
         setState(State.FAILED, "Stopped: " + e.getMessage(), List.of(p));

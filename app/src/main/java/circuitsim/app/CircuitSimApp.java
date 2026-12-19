@@ -41,7 +41,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The main window: toolbar on top, parts left, schematic centre, properties right, problems below. */
 public final class CircuitSimApp extends Application {
     private final Document doc = new Document();
     private SimulationController sim;
@@ -109,7 +108,6 @@ public final class CircuitSimApp extends Application {
 
         Scene scene = new Scene(root, 1280, 800);
         scene.getStylesheets().add(getClass().getResource("app.css").toExternalForm());
-        // Space: hold and drag to pan the schematic; a tap without panning runs or pauses.
         scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             Node focus = scene.getFocusOwner();
             if (e.getCode() == KeyCode.SPACE
@@ -135,7 +133,6 @@ public final class CircuitSimApp extends Application {
         });
         stage.focusedProperty().addListener((o, was, focused) -> {
             if (!focused && spaceDown) {
-                // The key-up may never arrive once the window loses focus.
                 spaceDown = false;
                 canvas.setSpaceHeld(false);
             }
@@ -154,8 +151,6 @@ public final class CircuitSimApp extends Application {
             canvas.requestFocus();
         });
     }
-
-    // ------------------------------------------------------------ toolbar
 
     private ToolBar toolBar() {
         runButton.setOnAction(e -> toggleRun());
@@ -198,8 +193,6 @@ public final class CircuitSimApp extends Application {
                 new Separator(), zoomOut, zoomIn, fit, spacer, stateLabel, timeLabel);
     }
 
-    // ------------------------------------------------------------ simulation
-
     private void toggleRun() {
         if (sim.state() == SimulationController.State.RUNNING) {
             sim.pause();
@@ -215,7 +208,6 @@ public final class CircuitSimApp extends Application {
         showProblems(CircuitCompiler.check(doc.circuit()));
     }
 
-    /** Called on the JavaFX thread: the simulation runs there too. */
     private void simulationStateChanged(SimulationController.State state, String message, List<Problem> list) {
         stateLabel.setText(switch (state) {
             case RUNNING -> "● Running";
@@ -255,8 +247,6 @@ public final class CircuitSimApp extends Application {
         };
         uiTimer.start();
     }
-
-    // ------------------------------------------------------------ document events
 
     private void documentChanged(Document.Change change, String componentId) {
         switch (change) {

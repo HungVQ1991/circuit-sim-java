@@ -1,6 +1,5 @@
 package circuitsim.engine.analog;
 
-/** Time-dependent value of an independent source. */
 public sealed interface Waveform {
     double value(double t);
 
@@ -12,7 +11,6 @@ public sealed interface Waveform {
         public double value(double t) { return level; }
     }
 
-    /** offset + amplitude·sin(2π·f·t). */
     record Sine(double amplitude, double frequency, double offset) implements Waveform {
         public Sine {
             if (!Double.isFinite(amplitude) || !Double.isFinite(offset)

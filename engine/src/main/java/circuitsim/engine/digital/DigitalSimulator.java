@@ -7,7 +7,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.PriorityQueue;
 
-/** Event-driven logic simulator. When any net changes in a delta cycle, every part is re-evaluated. */
 public final class DigitalSimulator {
     private record Driver(DigitalElement element, int output) {}
 
@@ -65,7 +64,6 @@ public final class DigitalSimulator {
 
     public Logic value(int net) { return value[net]; }
 
-    /** Time of the next pending event, or +∞. */
     public double nextEventTime() {
         return queue.isEmpty() ? Double.POSITIVE_INFINITY : queue.peek().time;
     }
@@ -73,14 +71,12 @@ public final class DigitalSimulator {
     void schedule(DigitalElement e, int output, Logic v, double delay) {
         if (e.scheduled[output] == v) return;
         e.scheduled[output] = v;
-        // A newer value replaces any change still pending on this output.
         queue.removeIf(ev -> ev.element == e && ev.output == output);
         if (e.driven[output] == v) return;
         double d = zeroDelayMode ? 0 : delay;
         queue.add(new Event(time + d, ++seq, e, output, v));
     }
 
-    /** Asks for {@link DigitalElement#wake} to be called at time t, replacing any earlier request. */
     public void wakeAt(DigitalElement e, double t) {
         if (!(t >= time) || !Double.isFinite(t)) {
             throw new IllegalArgumentException("Wake time must not be before current time");
@@ -89,10 +85,8 @@ public final class DigitalSimulator {
         queue.add(new Event(t, ++seq, e, -1, null));
     }
 
-    /** Re-evaluates a part after an outside change, such as a user toggling a switch. */
     public void poke(DigitalElement e) { e.evaluate(this); }
 
-    /** Settles combinational and t=0 logic using zero gate delay (used for DC operating point). */
     public void settleOperatingPoint() throws SimulationException {
         zeroDelayMode = true;
         try {
@@ -102,10 +96,8 @@ public final class DigitalSimulator {
         }
     }
 
-    /** Processes all events up to and including time t. */
     public void runUntil(double t) throws SimulationException {
         if (needsInit) {
-            // Phase 1: settle what the stateful parts drove in reset(); phase 2: start the gates on those values.
             needsInit = false;
             drainDeltaCyclesAt(time, true);
             for (DigitalElement e : elements) {
@@ -133,7 +125,6 @@ public final class DigitalSimulator {
         }
     }
 
-    /** One delta cycle: apply due events, resolve every net, then re-evaluate every part if anything changed. */
     private void deltaCycle(boolean initializing) {
         double now = queue.peek().time;
         List<DigitalElement> wakes = new ArrayList<>();

@@ -2,7 +2,6 @@ package circuitsim.core.netlist;
 
 import java.util.List;
 
-/** Something wrong with the circuit, explained in plain language, with the parts to highlight. */
 public record Problem(Severity severity, String message, String hint, List<String> componentIds) {
     public enum Severity { ERROR, WARNING }
 

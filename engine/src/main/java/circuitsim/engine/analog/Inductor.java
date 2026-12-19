@@ -1,7 +1,6 @@
 package circuitsim.engine.analog;
 
-/** Inductor using a branch-current formulation; a short circuit in DC. */
-public class Inductor extends AnalogElement {
+public final class Inductor extends AnalogElement {
     private double inductance;
     private final double initialCurrent;
     private double iHist;
@@ -33,7 +32,7 @@ public class Inductor extends AnalogElement {
         int br = m.branchRow(branch);
         m.add(br, m.nodeRow(n[0]), 1);
         m.add(br, m.nodeRow(n[1]), -1);
-        if (s.isDc()) return; // v = 0
+        if (s.isDc()) return;
         double req = inductance / s.dt();
         m.add(br, br, -req);
         m.addRhs(br, -req * iHist);

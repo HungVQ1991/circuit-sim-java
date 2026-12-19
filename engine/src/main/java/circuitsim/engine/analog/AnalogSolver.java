@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** DC operating point and transient analysis using MNA, companion models and Newton-Raphson. */
 public final class AnalogSolver {
     static final double GMIN = 1e-12;
     private static final int MAX_ITERATIONS = 150;
@@ -19,9 +18,6 @@ public final class AnalogSolver {
     private final boolean nonlinear;
     private int worstRow = -1;
 
-    /**
-     * @param nodeNames names of nodes 0..n (index 0 is ground), used in error messages
-     */
     public AnalogSolver(List<AnalogElement> elements, String[] nodeNames) {
         this.elements = List.copyOf(elements);
         this.nodeNames = nodeNames.clone();
@@ -65,14 +61,12 @@ public final class AnalogSolver {
         }
     }
 
-    /** Solves the DC operating point at the current time and makes it the start of transient analysis. */
     public void solveDc() throws SimulationException {
         st.dc = true;
         st.dt = 0;
         st.x = st.prev.clone();
         st.sourceScale = 1;
         if (!newton(false)) {
-            // Source stepping: ramp all sources up from zero, using each solution as the next guess.
             st.x = new double[mna.size];
             boolean ok = true;
             for (int k = 1; k <= 10 && ok; k++) {
@@ -85,7 +79,6 @@ public final class AnalogSolver {
         accept();
     }
 
-    /** Advances the transient analysis by dt, halving the step if Newton fails. */
     public void advance(double dt) throws SimulationException {
         if (!(dt > 0) || !Double.isFinite(dt)) throw new IllegalArgumentException("Time step must be positive");
         advanceSegment(dt, 0);
@@ -140,9 +133,9 @@ public final class AnalogSolver {
             for (int i = 0; i < mna.nodes; i++) mna.a[i][i] += GMIN;
             st.limited = false;
             for (AnalogElement e : elements) e.stamp(mna, st);
-            double[] rhs = mna.b.clone();   // becomes the new solution guess st.x
+            double[] rhs = mna.b.clone();
             try {
-                LuSolver.solve(mna.a, rhs);     // mna.a is rebuilt by clear() + stamp() every iteration
+                LuSolver.solve(mna.a, rhs);
             } catch (LuSolver.SingularException ex) {
                 String who = unknownName(ex.column);
                 SimulationException err = new SimulationException(

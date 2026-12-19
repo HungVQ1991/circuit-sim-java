@@ -1,7 +1,6 @@
 package circuitsim.engine.analog;
 
-/** Capacitor with backward-Euler companion model; open circuit in DC. */
-public class Capacitor extends AnalogElement {
+public final class Capacitor extends AnalogElement {
     private double capacitance;
     private final double initialVoltage;
     private double vHist;

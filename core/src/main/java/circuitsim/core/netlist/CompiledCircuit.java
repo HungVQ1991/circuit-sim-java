@@ -12,7 +12,6 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** A circuit turned into a ready-to-run simulator, with the mapping back to parts and nets. */
 public final class CompiledCircuit {
     private final Simulator simulator;
     private final Connectivity connectivity;
@@ -39,7 +38,6 @@ public final class CompiledCircuit {
 
     public double time() { return simulator.time(); }
 
-    /** Name of a net as used in messages: "ground", "N3" for analog nodes, "logic net 2" for digital ones. */
     public String netName(int net) {
         if (analogNode[net] == 0) return "ground";
         if (analogNode[net] > 0) return "N" + analogNode[net];
@@ -53,7 +51,6 @@ public final class CompiledCircuit {
 
     public void solveOperatingPoint() throws SimulationException { simulator.solveOperatingPoint(); }
 
-    /** Advances by one time step from the settings. */
     public void step() throws SimulationException { simulator.step(settings.timeStep()); }
 
     public boolean isToggleable(String componentId) {

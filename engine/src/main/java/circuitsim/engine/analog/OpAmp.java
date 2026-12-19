@@ -1,10 +1,6 @@
 package circuitsim.engine.analog;
 
-/**
- * Near-ideal op-amp: infinite input impedance, zero output impedance, very high gain and an output
- * that saturates smoothly at the supply rails. Pins: 0 = non-inverting (+), 1 = inverting (−), 2 = output.
- */
-public class OpAmp extends AnalogElement {
+public final class OpAmp extends AnalogElement {
     private final double gain;
     private final double mid;
     private final double half;
@@ -57,7 +53,6 @@ public class OpAmp extends AnalogElement {
             crossings = 0;
             snaps = 0;
         }
-        // Only snap across the linear band after a real reversal (crossings >= 2) so positive-feedback switching is unblocked.
         if ((vdLast - center) * (vd - center) < 0 && Math.abs(vd - vdLast) > 4 * band) {
             crossings++;
             if (crossings >= 2 && snaps < 3) {
@@ -72,7 +67,6 @@ public class OpAmp extends AnalogElement {
         }
         vdLast = vd;
         double g = slope(vd);
-        // Output branch: v(out) − g·(v+ − v−) = f(vd) − g·vd ; branch current flows out of the output pin into ground.
         m.branchIncidence(n[2], 0, branch);
         int br = m.branchRow(branch);
         m.add(br, m.nodeRow(n[2]), 1);
@@ -81,7 +75,6 @@ public class OpAmp extends AnalogElement {
         m.addRhs(br, output(vd) - g * vd);
     }
 
-    /** Current flowing into the output pin (negative while the op-amp sources current). */
     @Override
     public double current(AnalogState s) {
         return s.branch(branch);

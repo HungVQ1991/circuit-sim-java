@@ -1,7 +1,6 @@
 package circuitsim.engine.digital;
 
-/** Square-wave source: starts low and toggles every half period. */
-public class Clock extends DigitalElement {
+public final class Clock extends DigitalElement {
     private double frequency;
     private boolean high;
     private double phaseOrigin;

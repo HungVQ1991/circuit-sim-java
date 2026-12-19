@@ -33,7 +33,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** The schematic editor: grid, parts, wires, live values; place, wire, select, move, zoom and pan. */
 final class SchematicCanvas extends Pane {
     static final double GRID = 16;
 
@@ -107,8 +106,6 @@ final class SchematicCanvas extends Pane {
         setOnKeyPressed(this::keyPressed);
     }
 
-    // ------------------------------------------------------------ public controls
-
     void setStatusSink(Consumer<String> sink) { this.status = sink; }
 
     void setToolListener(Runnable r) { this.toolListener = r; }
@@ -127,7 +124,6 @@ final class SchematicCanvas extends Pane {
 
     double zoom() { return zoom; }
 
-    /** Starts placing a part: it follows the mouse until clicked. */
     void beginPlace(String type) {
         cancelOperation();
         tool = Tool.PLACE;
@@ -158,7 +154,6 @@ final class SchematicCanvas extends Pane {
         zoomAround(getWidth() / 2, getHeight() / 2, factor);
     }
 
-    /** Fits the whole circuit in view. */
     void fit() {
         if (getWidth() <= 0 || getHeight() <= 0) return;
         double[] b = circuitBounds(doc.circuit());
@@ -175,8 +170,6 @@ final class SchematicCanvas extends Pane {
         }
         redraw();
     }
-
-    // ------------------------------------------------------------ geometry helpers
 
     private double scale() { return zoom * GRID; }
 
@@ -235,7 +228,6 @@ final class SchematicCanvas extends Pane {
         return Math.hypot(x - (a.x() + t * dx), y - (a.y() + t * dy));
     }
 
-    /** A pin within reach of the mouse, or null. */
     private Point pinNear(double wx, double wy) {
         double tol = Math.max(0.35, 6 / scale());
         for (Component c : doc.circuit().components()) {
@@ -276,8 +268,6 @@ final class SchematicCanvas extends Pane {
         }
         return x0 == Double.MAX_VALUE ? null : new double[] {x0, y0, x1, y1};
     }
-
-    // ------------------------------------------------------------ editing actions
 
     private void placePart(String type, Point at, int rotation) {
         String[] id = new String[1];
@@ -350,7 +340,6 @@ final class SchematicCanvas extends Pane {
         redraw();
     }
 
-    /** Cancels any wire, placement or drag in progress. */
     boolean cancelOperation() {
         boolean any = wirePoints != null || tool != Tool.SELECT || band != null || dragging || panning;
         if (dragBase != null) {
@@ -377,14 +366,8 @@ final class SchematicCanvas extends Pane {
         return any;
     }
 
-    // ------------------------------------------------------------ mouse
-
     private Cursor toolCursor() { return tool == Tool.SELECT ? Cursor.DEFAULT : Cursor.CROSSHAIR; }
 
-    /**
-     * Space held down: dragging with any mouse button pans the view (like a hand tool).
-     * @return when Space is let go, whether the view was panned while it was held
-     */
     boolean setSpaceHeld(boolean held) {
         boolean panned = spacePanned;
         spaceHeld = held;
@@ -548,7 +531,6 @@ final class SchematicCanvas extends Pane {
                 addRoute(gp);
                 finishWire();
             } else {
-                // A click on a pin: keep drawing the wire with further clicks.
                 wireByDrag = false;
                 tool = Tool.WIRE;
                 stickyWireTool = false;
@@ -628,8 +610,6 @@ final class SchematicCanvas extends Pane {
         e.consume();
     }
 
-    // ------------------------------------------------------------ live readings
-
     private CompiledCircuit liveCircuit() {
         return sim.matches(doc.revision()) ? sim.compiled() : null;
     }
@@ -693,8 +673,6 @@ final class SchematicCanvas extends Pane {
         return "Wire on node " + name + ": " + Values.format(v, "V");
     }
 
-    // ------------------------------------------------------------ painting
-
     @Override
     protected void layoutChildren() {
         if (canvas.getWidth() != getWidth() || canvas.getHeight() != getHeight()) {
@@ -734,7 +712,6 @@ final class SchematicCanvas extends Pane {
             }
         }
 
-        // Wires
         Connectivity con = connectivity();
         List<Wire> wires = circuit.wires();
         g.setLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
@@ -768,7 +745,6 @@ final class SchematicCanvas extends Pane {
         double jr = Math.max(3, 3.5 * zoom);
         for (Point p : con.junctions()) g.fillOval(p.x() * s + panX - jr, p.y() * s + panY - jr, 2 * jr, 2 * jr);
 
-        // Parts
         Set<Connectivity.PinRef> loose = con.unconnectedPins();
         for (Component c : circuit.components()) {
             boolean selected = doc.isSelected(c.id());
@@ -798,12 +774,10 @@ final class SchematicCanvas extends Pane {
 
         if (showVoltages && snap != null) drawNodeVoltages(g, cc, snap, s, panX, panY);
 
-        // Ghost of the part being placed
         if (tool == Tool.PLACE && placeType != null && mouseInside) {
             Component ghost = new Component("?", placeType, mouseGrid.x(), mouseGrid.y(), placeRotation, Parts.get(placeType).defaultProperties());
             drawPart(g, ghost, Symbols.NONE, SELECTED, s, panX, panY, 0.55);
         }
-        // Wire being drawn
         if (wirePoints != null) {
             List<Point> pts = new ArrayList<>(wirePoints);
             Point last = pts.getLast();

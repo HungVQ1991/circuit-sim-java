@@ -1,7 +1,6 @@
 package circuitsim.engine.digital;
 
-/** Combinational gate with one output. */
-public class Gate extends DigitalElement {
+public final class Gate extends DigitalElement {
     public enum Type { AND, OR, XOR, NOT, BUFFER }
 
     private final Type type;
@@ -25,7 +24,6 @@ public class Gate extends DigitalElement {
         out(sim, 0, compute(type, v));
     }
 
-    /** Truth function with unknown propagation: a controlling input wins over X (e.g. 0 AND X = 0). */
     public static Logic compute(Type type, Logic... v) {
         return switch (type) {
             case AND -> and(v);

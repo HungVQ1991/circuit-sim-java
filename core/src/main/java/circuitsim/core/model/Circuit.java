@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-/** The schematic: components, wires and simulation settings. */
 public final class Circuit {
     private final List<Component> components;
     private final List<Wire> wires;
@@ -21,17 +20,14 @@ public final class Circuit {
         this.settings = Objects.requireNonNull(settings);
     }
 
-    /** Live, mutable list. */
     public List<Component> components() { return components; }
 
-    /** Live, mutable list. */
     public List<Wire> wires() { return wires; }
 
     public SimulationSettings settings() { return settings; }
 
     public void setSettings(SimulationSettings settings) { this.settings = Objects.requireNonNull(settings); }
 
-    /** An independent copy (components and wires are immutable, so copying the lists is enough). */
     public Circuit copy() { return new Circuit(components, wires, settings); }
 
     public Optional<Component> find(String id) {
@@ -48,7 +44,6 @@ public final class Circuit {
         throw new IllegalArgumentException("No component " + updated.id());
     }
 
-    /** Next free id with the given prefix, e.g. R3. */
     public String nextId(String prefix) {
         long max = 0;
         for (Component c : components) {
@@ -58,7 +53,6 @@ public final class Circuit {
                     long n = Long.parseLong(id.substring(prefix.length()));
                     if (n > max) max = n;
                 } catch (NumberFormatException ignored) {
-                    // a custom id; not part of the numbering
                 }
             }
         }

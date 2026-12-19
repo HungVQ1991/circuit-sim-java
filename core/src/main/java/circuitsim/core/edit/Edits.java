@@ -16,11 +16,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.UnaryOperator;
 
-/** Editing operations on a circuit that keep existing connections intact. */
 public final class Edits {
     private Edits() {}
 
-    /** Places a new part with default properties and returns it. */
     public static Component place(Circuit c, String type, int x, int y, int rotation) {
         PartDef def = Parts.get(type);
         Component comp = new Component(c.nextId(def.prefix()), type, x, y, rotation, def.defaultProperties());
@@ -28,13 +26,11 @@ public final class Edits {
         return comp;
     }
 
-    /** Moves parts and wires; wires attached to moved pins stretch to follow them. */
     public static void move(Circuit c, Set<String> componentIds, Set<Wire> wires, int dx, int dy) {
         if (dx == 0 && dy == 0) return;
         relocate(c, componentIds, wires, comp -> comp.withPosition(comp.x() + dx, comp.y() + dy), w -> w.translate(dx, dy));
     }
 
-    /** Rotates each selected part a quarter turn clockwise around its own origin; connected wires follow. */
     public static void rotate(Circuit c, Set<String> componentIds) {
         relocate(c, componentIds, Set.of(), comp -> comp.withRotation(comp.rotation() + 1), UnaryOperator.identity());
     }
@@ -90,7 +86,6 @@ public final class Edits {
                 Point ds = delta(start, pinMoves.get(start).getFirst());
                 Point de = delta(end, pinMoves.get(end).getFirst());
                 if (ds.equals(de)) {
-                    // Both ends move together: shift the whole wire and keep its shape.
                     result.add(w.translate(ds.x(), ds.y()));
                     continue;
                 }
@@ -101,7 +96,6 @@ public final class Edits {
             Wire routed = Wire.route(pts);
             if (routed != null) result.add(routed);
         }
-        // A moved pin that touched a part or a connected wire point gets a new wire to keep the connection.
         for (Map.Entry<Point, List<Point>> m : pinMoves.entrySet()) {
             Point from = m.getKey();
             List<Point> tos = m.getValue().stream().distinct().toList();

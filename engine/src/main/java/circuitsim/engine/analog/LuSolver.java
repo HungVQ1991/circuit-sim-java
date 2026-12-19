@@ -1,8 +1,6 @@
 package circuitsim.engine.analog;
 
-/** Dense Gaussian elimination with partial pivoting. Good enough for a few hundred unknowns. */
 final class LuSolver {
-    /** Thrown when the matrix is singular; {@code column} is the unknown that could not be determined. */
     static final class SingularException extends Exception {
         final int column;
 
@@ -14,7 +12,6 @@ final class LuSolver {
 
     private LuSolver() {}
 
-    /** Solves a·x = b. Both arrays are destroyed; the solution is returned in b. */
     static void solve(double[][] a, double[] b) throws SingularException {
         int n = b.length;
         double[] rowScale = new double[n];

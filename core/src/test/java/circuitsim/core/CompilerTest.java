@@ -13,7 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class CompilerTest {
+final class CompilerTest {
     private static void wire(Circuit c, int... xy) {
         java.util.ArrayList<Point> pts = new java.util.ArrayList<>();
         for (int i = 0; i < xy.length; i += 2) pts.add(new Point(xy[i], xy[i + 1]));
@@ -29,7 +29,7 @@ class CompilerTest {
     void missingGroundIsAnError() {
         Circuit c = new Circuit();
         Edits.place(c, "dc-voltage", 0, 0, 1);
-        Edits.place(c, "resistor", 0, 0, 1); // same pins, in parallel
+        Edits.place(c, "resistor", 0, 0, 1);
         var r = CircuitCompiler.compile(c);
         assertFalse(r.ok());
         assertTrue(has(r.problems(), true, "no ground", null));
@@ -61,11 +61,11 @@ class CompilerTest {
     @Test
     void floatingNodeAndLoosePinAreFlagged() {
         Circuit c = new Circuit();
-        Edits.place(c, "dc-voltage", 0, 0, 1);  // + (0,0), - (0,4)
+        Edits.place(c, "dc-voltage", 0, 0, 1);
         Edits.place(c, "ground", 0, 4, 0);
-        Edits.place(c, "capacitor", 0, 0, 0);   // (0,0)-(4,0)
-        Edits.place(c, "capacitor", 4, 0, 0);   // (4,0)-(8,0) -> node (4,0) only between capacitors
-        Edits.place(c, "resistor", 8, 0, 0);    // (8,0)-(12,0); (12,0) loose
+        Edits.place(c, "capacitor", 0, 0, 0);
+        Edits.place(c, "capacitor", 4, 0, 0);
+        Edits.place(c, "resistor", 8, 0, 0);
         var r = CircuitCompiler.compile(c);
         assertTrue(r.ok(), r.problems().toString());
         assertTrue(has(r.problems(), false, "floating", "C1"));
@@ -75,7 +75,7 @@ class CompilerTest {
     @Test
     void analogWiredToLogicIsAnError() {
         Circuit c = new Circuit();
-        Edits.place(c, "logic-switch", 0, 0, 0); // out (2,0)
+        Edits.place(c, "logic-switch", 0, 0, 0);
         Edits.place(c, "resistor", 2, 0, 0);
         Edits.place(c, "ground", 6, 0, 0);
         var r = CircuitCompiler.compile(c);
@@ -102,7 +102,7 @@ class CompilerTest {
         Circuit stray = new Circuit();
         Edits.place(stray, "dc-voltage", 0, 0, 1);
         Edits.place(stray, "resistor", 0, 0, 1);
-        Edits.place(stray, "ground", 10, 10, 0); // disconnected ground
+        Edits.place(stray, "ground", 10, 10, 0);
         var r = CircuitCompiler.compile(stray);
         assertFalse(r.ok());
         assertTrue(has(r.problems(), true, "no ground", null));
@@ -112,7 +112,7 @@ class CompilerTest {
     void opAmpOutputShortToGroundAndCrossPropertyErrorsAreCaught() {
         Circuit c = new Circuit();
         var op = Edits.place(c, "opamp", 4, 4, 0);
-        Edits.place(c, "ground", 8, 4, 0); // opamp out is at (8,4)
+        Edits.place(c, "ground", 8, 4, 0);
         c.replace(op.withProperty("vPos", "0").withProperty("vNeg", "5"));
         var problems = CircuitCompiler.check(c);
         assertTrue(has(problems, true, "Positive rail", "U1"));
@@ -126,10 +126,10 @@ class CompilerTest {
     @Test
     void danglingWireStillFlagsLoosePin() {
         Circuit c = new Circuit();
-        Edits.place(c, "dc-voltage", 0, 0, 1); // + (0,0), - (0,4)
+        Edits.place(c, "dc-voltage", 0, 0, 1);
         Edits.place(c, "ground", 0, 4, 0);
-        Edits.place(c, "resistor", 0, 0, 0); // (0,0)-(4,0)
-        wire(c, 4, 0, 6, 0); // dangling wire
+        Edits.place(c, "resistor", 0, 0, 0);
+        wire(c, 4, 0, 6, 0);
         var r = CircuitCompiler.compile(c);
         assertTrue(r.ok());
         assertTrue(has(r.problems(), false, "not connected", "R1"));

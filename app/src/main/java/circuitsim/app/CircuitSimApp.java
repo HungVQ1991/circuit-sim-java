@@ -41,7 +41,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/** The main window: toolbar on top, parts left, schematic centre, properties right, problems below. */
 public final class CircuitSimApp extends Application {
     private final Document doc = new Document();
     private SimulationController sim;
@@ -109,7 +108,6 @@ public final class CircuitSimApp extends Application {
 
         Scene scene = new Scene(root, 1280, 800);
         scene.getStylesheets().add(getClass().getResource("app.css").toExternalForm());
-        // Space: hold and drag to pan the schematic; a tap without panning runs or pauses.
         scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             Node focus = scene.getFocusOwner();
             if (e.getCode() == KeyCode.SPACE
@@ -135,7 +133,6 @@ public final class CircuitSimApp extends Application {
         });
         stage.focusedProperty().addListener((o, was, focused) -> {
             if (!focused && spaceDown) {
-                // The key-up may never arrive once the window loses focus.
                 spaceDown = false;
                 canvas.setSpaceHeld(false);
             }
@@ -154,8 +151,6 @@ public final class CircuitSimApp extends Application {
             canvas.requestFocus();
         });
     }
-
-    // ------------------------------------------------------------ toolbar
 
     private ToolBar toolBar() {
         runButton.setOnAction(e -> toggleRun());
@@ -198,8 +193,6 @@ public final class CircuitSimApp extends Application {
                 new Separator(), zoomOut, zoomIn, fit, spacer, stateLabel, timeLabel);
     }
 
-    // ------------------------------------------------------------ simulation
-
     private void toggleRun() {
         if (sim.state() == SimulationController.State.RUNNING) {
             sim.pause();
@@ -216,36 +209,33 @@ public final class CircuitSimApp extends Application {
     }
 
     private void simulationStateChanged(SimulationController.State state, String message, List<Problem> list) {
-        Runnable update = () -> {
-            stateLabel.setText(switch (state) {
-                case RUNNING -> "● Running";
-                case PAUSED -> "❚❚ Paused";
-                case FAILED -> "✖ Stopped by an error";
-                case STOPPED -> "■ Stopped";
-            });
-            runButton.setText(state == SimulationController.State.RUNNING ? "❚❚ Pause" : "▶ Run");
-            status.setText(message);
-            boolean errors = list.stream().anyMatch(Problem::isError);
-            if (state == SimulationController.State.FAILED || errors) {
-                showProblems(list);
-                bottomTabs.getSelectionModel().select(problemsTab);
-            } else if (state == SimulationController.State.RUNNING || state == SimulationController.State.PAUSED) {
-                showProblems(list);
-            }
-            if (state == SimulationController.State.STOPPED || state == SimulationController.State.FAILED) {
-                timeLabel.setText(state == SimulationController.State.FAILED ? timeLabel.getText() : "t = 0 s");
-                canvas.redraw();
-                properties.refreshReadings();
-            }
-        };
-        if (Platform.isFxApplicationThread()) update.run();
-        else Platform.runLater(update);
+        stateLabel.setText(switch (state) {
+            case RUNNING -> "● Running";
+            case PAUSED -> "❚❚ Paused";
+            case FAILED -> "✖ Stopped by an error";
+            case STOPPED -> "■ Stopped";
+        });
+        runButton.setText(state == SimulationController.State.RUNNING ? "❚❚ Pause" : "▶ Run");
+        status.setText(message);
+        boolean errors = list.stream().anyMatch(Problem::isError);
+        if (state == SimulationController.State.FAILED || errors) {
+            showProblems(list);
+            bottomTabs.getSelectionModel().select(problemsTab);
+        } else if (state == SimulationController.State.RUNNING || state == SimulationController.State.PAUSED) {
+            showProblems(list);
+        }
+        if (state == SimulationController.State.STOPPED || state == SimulationController.State.FAILED) {
+            timeLabel.setText(state == SimulationController.State.FAILED ? timeLabel.getText() : "t = 0 s");
+            canvas.redraw();
+            properties.refreshReadings();
+        }
     }
 
     private void startTimers() {
         uiTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
+                sim.tick();
                 Snapshot s = sim.latest();
                 if (s != shownSnapshot) {
                     shownSnapshot = s;
@@ -257,8 +247,6 @@ public final class CircuitSimApp extends Application {
         };
         uiTimer.start();
     }
-
-    // ------------------------------------------------------------ document events
 
     private void documentChanged(Document.Change change, String componentId) {
         switch (change) {

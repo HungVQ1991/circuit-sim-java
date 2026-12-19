@@ -15,12 +15,7 @@ import javafx.scene.text.FontWeight;
 import javafx.scene.text.TextAlignment;
 import javafx.scene.transform.Affine;
 
-/**
- * Draws part symbols. The graphics context is already set to the part's local frame: one unit is one grid
- * step, the origin is the part's origin and the part's rotation is applied. Text is always drawn upright.
- */
 final class Symbols {
-    /** Live values to show on symbols while simulating; all methods may return null/NaN when not running. */
     interface Readings {
         Logic logic(Component c, int pin);
 
@@ -271,7 +266,6 @@ final class Symbols {
         label(g, def.id().equals("dff") ? "D FF" : "JK FF", 2.5, b[3] - 0.5, 0.55, ink);
     }
 
-    /** Draws text centred at a local point, upright and at a size given in grid units. */
     static void label(GraphicsContext g, String text, double x, double y, double size, Color color) {
         if (text == null || text.isEmpty()) return;
         Affine t = g.getTransform();
@@ -287,7 +281,6 @@ final class Symbols {
         g.restore();
     }
 
-    /** Short text shown beside a part: its value, or a live reading for meters. */
     static String caption(Component c, Readings r) {
         PartDef def = Parts.get(c.type());
         return switch (c.type()) {
@@ -298,13 +291,8 @@ final class Symbols {
                 String v = c.property(def.mainValue());
                 var p = def.property(def.mainValue());
                 if (p.kind() == circuitsim.core.parts.PropertyDef.Kind.CHOICE) yield c.id() + " " + v;
-                yield c.id() + " " + (v == null ? "" : v.strip()) + (p.unit().isEmpty() || v == null || endsWithUnit(v, p.unit()) ? "" : p.unit());
+                yield c.id() + " " + (v == null ? "" : v.strip()) + (p.unit().isEmpty() || v == null || Values.hasUnit(v) ? "" : p.unit());
             }
         };
-    }
-
-    private static boolean endsWithUnit(String v, String unit) {
-        String s = v.strip();
-        return s.endsWith(unit) || (unit.equals("Ω") && s.toLowerCase().endsWith("ohm"));
     }
 }

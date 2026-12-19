@@ -2,7 +2,6 @@ package circuitsim.core.parts;
 
 import circuitsim.core.model.Point;
 
-/** A connection point of a part, relative to the part's origin before rotation. */
 public record PinDef(String name, int x, int y, Kind kind) {
     public enum Kind {
         ANALOG, DIGITAL_IN, DIGITAL_OUT;

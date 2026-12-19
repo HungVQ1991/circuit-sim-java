@@ -10,14 +10,10 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
-/** The open circuit: content, selection and revision tracking. UI thread only. */
 final class Document {
     enum Change {
-        /** Parts or wires were added, removed or moved: connectivity may differ. */
         STRUCTURE,
-        /** A property of one part changed (component id given). */
         PROPERTY,
-        /** Only the selection changed. */
         SELECTION
     }
 
@@ -33,7 +29,6 @@ final class Document {
 
     Circuit circuit() { return circuit; }
 
-    /** Increases whenever connectivity may have changed; results computed for an older revision are stale. */
     long revision() { return revision; }
 
     void addListener(Listener l) { listeners.add(l); }
@@ -42,7 +37,6 @@ final class Document {
         for (Listener l : List.copyOf(listeners)) l.changed(c, id);
     }
 
-    /** Replaces the whole document. */
     void load(Circuit c) {
         this.circuit = c;
         selectedParts.clear();
@@ -51,7 +45,6 @@ final class Document {
         fire(Change.STRUCTURE, null);
     }
 
-    /** Applies a structural edit. */
     void edit(Consumer<Circuit> change) {
         change.accept(circuit);
         revision++;
@@ -59,14 +52,12 @@ final class Document {
         fire(Change.STRUCTURE, null);
     }
 
-    /** Shows an in-progress edit (such as a drag) without bumping revision for final commit. */
     void preview(Circuit c) {
         circuit = c;
         revision++;
         fire(Change.STRUCTURE, null);
     }
 
-    /** Finalizes an edit previewed with {@link #preview}. */
     void commit() {
         revision++;
         dropStaleSelection();
@@ -77,8 +68,6 @@ final class Document {
         circuit.replace(updated);
         fire(Change.PROPERTY, updated.id());
     }
-
-    // ------------------------------------------------------------ selection
 
     Set<String> selectedParts() { return Set.copyOf(selectedParts); }
 
@@ -100,7 +89,6 @@ final class Document {
 
     void clearSelection() { select(Set.of(), Set.of()); }
 
-    /** The single selected part, or null. */
     Component singleSelectedPart() {
         if (selectedParts.size() != 1 || !selectedWires.isEmpty()) return null;
         return circuit.find(selectedParts.iterator().next()).orElse(null);

@@ -15,11 +15,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class EditingTest {
+final class EditingTest {
     private static Circuit twoResistors() {
         Circuit c = new Circuit();
-        Edits.place(c, "resistor", 0, 0, 0);   // R1: (0,0)-(4,0)
-        Edits.place(c, "resistor", 10, 0, 0);  // R2: (10,0)-(14,0)
+        Edits.place(c, "resistor", 0, 0, 0);
+        Edits.place(c, "resistor", 10, 0, 0);
         c.wires().add(Wire.route(List.of(new Point(4, 0), new Point(10, 0))));
         return c;
     }
@@ -53,7 +53,7 @@ class EditingTest {
     void movingAPartAwayFromTouchingPinAddsAWire() {
         Circuit c = new Circuit();
         Edits.place(c, "resistor", 0, 0, 0);
-        Edits.place(c, "resistor", 4, 0, 0); // pin to pin
+        Edits.place(c, "resistor", 4, 0, 0);
         assertTrue(connected(c, "R1", 1, "R2", 0));
         Edits.move(c, Set.of("R2"), Set.of(), 2, 0);
         assertTrue(connected(c, "R1", 1, "R2", 0));
@@ -74,7 +74,6 @@ class EditingTest {
         c.wires().add(Wire.route(List.of(new Point(5, 0), new Point(5, 10))));
         Connectivity con = Connectivity.of(c);
         assertEquals(2, con.netCount());
-        // A wire ending on the middle of another forms a junction.
         c.wires().add(Wire.route(List.of(new Point(2, 5), new Point(2, 9))));
         con = Connectivity.of(c);
         assertEquals(2, con.netCount());
@@ -107,7 +106,7 @@ class EditingTest {
     void movingPinOffPassingWireDoesNotShortIt() {
         Circuit c = new Circuit();
         c.wires().add(Wire.route(List.of(new Point(0, 0), new Point(10, 0))));
-        Edits.place(c, "resistor", 4, 0, 1); // pins at (4,0) and (4,4); passing wire crosses (4,0) with no vertex
+        Edits.place(c, "resistor", 4, 0, 1);
         assertFalse(Connectivity.of(c).netOf("R1", 0) == Connectivity.of(c).netOfWire(0));
         Edits.move(c, Set.of("R1"), Set.of(), 2, 0);
         assertFalse(Connectivity.of(c).netOf("R1", 0) == Connectivity.of(c).netOfWire(0));
@@ -116,11 +115,11 @@ class EditingTest {
     @Test
     void movingPartKeepsTJunctionConnected() {
         Circuit c = new Circuit();
-        Edits.place(c, "resistor", 0, 0, 0);   // R1: (0,0)-(4,0)
-        Edits.place(c, "resistor", 10, 0, 0);  // R2: (10,0)-(14,0)
-        Edits.place(c, "resistor", 7, 4, 0);   // R3: (7,4)-(11,4)
+        Edits.place(c, "resistor", 0, 0, 0);
+        Edits.place(c, "resistor", 10, 0, 0);
+        Edits.place(c, "resistor", 7, 4, 0);
         c.wires().add(Wire.route(List.of(new Point(4, 0), new Point(10, 0))));
-        c.wires().add(Wire.route(List.of(new Point(7, 0), new Point(7, 4)))); // T-junction at (7,0)
+        c.wires().add(Wire.route(List.of(new Point(7, 0), new Point(7, 4))));
         Edits.move(c, Set.of("R1"), Set.of(), 0, 2);
         assertTrue(connected(c, "R1", 1, "R2", 0));
         assertTrue(connected(c, "R1", 1, "R3", 0));
@@ -129,8 +128,8 @@ class EditingTest {
     @Test
     void coRotatingTouchingPartsKeepsThemConnected() {
         Circuit c = new Circuit();
-        Edits.place(c, "resistor", 0, 0, 0); // (0,0)-(4,0)
-        Edits.place(c, "resistor", 4, 0, 0); // (4,0)-(8,0), touching at (4,0)
+        Edits.place(c, "resistor", 0, 0, 0);
+        Edits.place(c, "resistor", 4, 0, 0);
         Edits.rotate(c, Set.of("R1", "R2"));
         assertTrue(connected(c, "R1", 1, "R2", 0));
     }
@@ -138,9 +137,9 @@ class EditingTest {
     @Test
     void movingWireOverUnrelatedPinDoesNotShortIt() {
         Circuit c = new Circuit();
-        Edits.place(c, "resistor", 0, 0, 0);  // R1: (0,0)-(4,0)
-        Edits.place(c, "resistor", 10, 0, 0); // R2: (10,0)-(14,0)
-        Edits.place(c, "resistor", 7, 0, 1);  // R3: (7,0)-(7,4), unrelated pin under passing wire
+        Edits.place(c, "resistor", 0, 0, 0);
+        Edits.place(c, "resistor", 10, 0, 0);
+        Edits.place(c, "resistor", 7, 0, 1);
         c.wires().add(Wire.route(List.of(new Point(4, 0), new Point(10, 0))));
         assertFalse(connected(c, "R1", 1, "R3", 0));
         Edits.move(c, Set.of("R1"), Set.of(), 0, 2);
@@ -150,9 +149,9 @@ class EditingTest {
     @Test
     void movingBentWireEndsKeepsCornerPinAndBranchConnected() {
         Circuit c = new Circuit();
-        Edits.place(c, "resistor", 0, 0, 0);  // R1: (0,0)-(4,0)
-        Edits.place(c, "resistor", 7, 4, 0);  // R2: (7,4)-(11,4)
-        Edits.place(c, "resistor", 7, -4, 1); // R3: (7,-4)-(7,0), touches corner (7,0)
+        Edits.place(c, "resistor", 0, 0, 0);
+        Edits.place(c, "resistor", 7, 4, 0);
+        Edits.place(c, "resistor", 7, -4, 1);
         c.wires().add(Wire.route(List.of(new Point(4, 0), new Point(7, 0), new Point(7, 4))));
         Edits.move(c, Set.of("R1", "R2"), Set.of(), 0, 2);
         assertTrue(connected(c, "R1", 1, "R2", 0));

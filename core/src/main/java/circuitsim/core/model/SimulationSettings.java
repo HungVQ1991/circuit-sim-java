@@ -1,10 +1,5 @@
 package circuitsim.core.model;
 
-/**
- * @param timeStep analog time step in seconds
- * @param stopTime the simulation pauses at this time; 0 runs until paused
- * @param speed    simulated seconds per real second while running
- */
 public record SimulationSettings(double timeStep, double stopTime, double speed) {
     public static final SimulationSettings DEFAULT = new SimulationSettings(10e-6, 0, 10e-3);
 

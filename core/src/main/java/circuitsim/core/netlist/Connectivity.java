@@ -14,13 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Works out which pins and wires form one net. Connections are made where a wire's vertex (end or corner)
- * touches a pin, another wire's vertex, or the inside of another wire; where pins sit on top of each other;
- * and along each wire. A wire merely crossing another wire or passing over a pin does not connect.
- */
 public final class Connectivity {
-    /** Identifies one pin of a component. */
     public record PinRef(String componentId, int pin) {}
 
     private final Map<PinRef, Integer> pinNet = new HashMap<>();
@@ -42,7 +36,6 @@ public final class Connectivity {
                 pinPos.add(def.pinPosition(comp, i));
             }
         }
-        // Items: pins first, then wires.
         int nPins = pins.size();
         UnionFind uf = new UnionFind(nPins + wires.size());
         Map<Point, List<Integer>> pinsAt = new HashMap<>();
@@ -100,16 +93,12 @@ public final class Connectivity {
         return n;
     }
 
-    /** Net of the wire at the given index in the circuit's wire list. */
     public int netOfWire(int wireIndex) { return wireNet[wireIndex]; }
 
-    /** Pins belonging to a net. */
     public List<PinRef> pinsOf(int net) { return List.copyOf(netPins.get(net)); }
 
-    /** Points where three or more connections meet; drawn as dots. */
     public List<Point> junctions() { return List.copyOf(junctions); }
 
-    /** Pins that touch nothing at all. */
     public Set<PinRef> unconnectedPins() { return Set.copyOf(unconnected); }
 
     private static final class UnionFind {

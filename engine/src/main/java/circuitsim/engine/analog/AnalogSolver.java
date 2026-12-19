@@ -6,7 +6,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** DC operating point and transient analysis using MNA, companion models and Newton-Raphson. */
 public final class AnalogSolver {
     static final double GMIN = 1e-12;
     private static final int MAX_ITERATIONS = 150;
@@ -19,9 +18,6 @@ public final class AnalogSolver {
     private final boolean nonlinear;
     private int worstRow = -1;
 
-    /**
-     * @param nodeNames names of nodes 0..n (index 0 is ground), used in error messages
-     */
     public AnalogSolver(List<AnalogElement> elements, String[] nodeNames) {
         this.elements = List.copyOf(elements);
         this.nodeNames = nodeNames.clone();
@@ -49,9 +45,6 @@ public final class AnalogSolver {
         for (AnalogElement e : elements) e.reset();
     }
 
-    /** Call after an abrupt change (switch toggled, value edited). */
-    public void markDiscontinuity() {}
-
     public double time() { return st.time; }
 
     public int nodeCount() { return mna.nodes + 1; }
@@ -68,21 +61,12 @@ public final class AnalogSolver {
         }
     }
 
-    public double nextBreakpoint(double t) {
-        double bp = Double.POSITIVE_INFINITY;
-        for (AnalogElement e : elements) bp = Math.min(bp, e.nextBreakpoint(t));
-        return bp;
-    }
-
-    /** Solves the DC operating point at the current time and makes it the start of transient analysis. */
     public void solveDc() throws SimulationException {
         st.dc = true;
         st.dt = 0;
-        st.stepStart = st.time;
         st.x = st.prev.clone();
         st.sourceScale = 1;
         if (!newton(false)) {
-            // Source stepping: ramp all sources up from zero, using each solution as the next guess.
             st.x = new double[mna.size];
             boolean ok = true;
             for (int k = 1; k <= 10 && ok; k++) {
@@ -95,20 +79,9 @@ public final class AnalogSolver {
         accept();
     }
 
-    /** Advances the transient analysis by dt, splitting at source breakpoints and halving if Newton fails. */
     public void advance(double dt) throws SimulationException {
         if (!(dt > 0) || !Double.isFinite(dt)) throw new IllegalArgumentException("Time step must be positive");
-        double target = st.time + dt;
-        double eps = Math.min(dt * 0.25, Math.max(Math.ulp(target), dt * 1e-12));
-        while (st.time < target - eps) {
-            double lookEps = Math.max(Math.ulp(st.time), dt * 1e-15);
-            double bp = nextBreakpoint(st.time + lookEps);
-            double next = Math.min(target, bp);
-            double stepDt = next - st.time;
-            if (stepDt <= 0) break;
-            advanceSegment(stepDt, 0);
-            if (Math.abs(st.time - bp) <= Math.max(eps, lookEps)) markDiscontinuity();
-        }
+        advanceSegment(dt, 0);
     }
 
     private void advanceSegment(double dt, int depth) throws SimulationException {
@@ -121,11 +94,10 @@ public final class AnalogSolver {
     }
 
     private boolean tryStep(double dt) throws SimulationException {
-        double t0 = st.time, prevDt = st.dt, prevStepStart = st.stepStart;
+        double t0 = st.time, prevDt = st.dt;
         boolean prevDc = st.dc;
         st.dc = false;
         st.dt = dt;
-        st.stepStart = t0;
         st.time = t0 + dt;
         st.x = st.prev.clone();
         boolean accepted = false;
@@ -140,7 +112,6 @@ public final class AnalogSolver {
             if (!accepted) {
                 st.time = t0;
                 st.dt = prevDt;
-                st.stepStart = prevStepStart;
                 st.dc = prevDc;
             }
         }
@@ -163,10 +134,8 @@ public final class AnalogSolver {
             st.limited = false;
             for (AnalogElement e : elements) e.stamp(mna, st);
             double[] rhs = mna.b.clone();
-            double[][] a = new double[mna.size][];
-            for (int i = 0; i < mna.size; i++) a[i] = mna.a[i].clone();
             try {
-                LuSolver.solve(a, rhs);
+                LuSolver.solve(mna.a, rhs);
             } catch (LuSolver.SingularException ex) {
                 String who = unknownName(ex.column);
                 SimulationException err = new SimulationException(

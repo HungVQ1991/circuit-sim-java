@@ -1,13 +1,7 @@
 package circuitsim.engine.analog;
 
-/** Time-dependent value of an independent source. */
 public sealed interface Waveform {
     double value(double t);
-
-    /** Value used at the end of an integration step [tStart, tEnd] (defaults to {@link #value(double)}). */
-    default double valueAtStepEnd(double tStart, double tEnd) { return value(tEnd); }
-
-    default double nextBreakpoint(double t) { return Double.POSITIVE_INFINITY; }
 
     record Dc(double level) implements Waveform {
         public Dc {
@@ -17,7 +11,6 @@ public sealed interface Waveform {
         public double value(double t) { return level; }
     }
 
-    /** offset + amplitude·sin(2π·f·t). */
     record Sine(double amplitude, double frequency, double offset) implements Waveform {
         public Sine {
             if (!Double.isFinite(amplitude) || !Double.isFinite(offset)

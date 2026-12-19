@@ -32,7 +32,6 @@ import static circuitsim.core.parts.PropertyDef.flag;
 import static circuitsim.core.parts.PropertyDef.number;
 import static circuitsim.core.parts.PropertyDef.positive;
 
-/** The catalogue of all parts. */
 public final class Parts {
     public static final String GROUND = "ground";
     public static final String VOLTAGE_PROBE = "voltage-probe";
@@ -40,7 +39,6 @@ public final class Parts {
     public static final String LAMP = "lamp";
     public static final String LED = "led";
 
-    /** Forward-voltage of LED colours at 10 mA. */
     public static final Map<String, Double> LED_COLORS = Map.of(
             "red", 1.8, "yellow", 2.0, "green", 2.1, "blue", 3.0, "white", 3.0);
 
@@ -65,8 +63,6 @@ public final class Parts {
         if (BY_ID.put(d.id(), d) != null) throw new IllegalStateException("Duplicate part " + d.id());
     }
 
-    // ---------------------------------------------------------------- bindings
-
     private static Binding fixed(AnalogElement e) {
         return new Binding() {
             @Override public AnalogElement measured() { return e; }
@@ -86,18 +82,22 @@ public final class Parts {
         return Binding.NONE;
     }
 
-    private static double ledSaturationCurrent(String color) {
+    private static final double LED_CURRENT_AT_VF = 0.01;
+    private static final double LED_EXP_ARG_AT_VF = 30;
+
+    private static double ledEmission(String color) {
         double vf = LED_COLORS.getOrDefault(color, 1.8);
-        return 0.01 / Math.exp(vf / (2 * 0.025852));
+        return vf / (LED_EXP_ARG_AT_VF * 0.025852);
     }
 
-    // ---------------------------------------------------------------- catalogue
+    private static double ledSaturationCurrent() {
+        return LED_CURRENT_AT_VF / Math.exp(LED_EXP_ARG_AT_VF);
+    }
 
     static {
         PropertyDef delay = positive("delay", "Delay", "10n", "s");
 
-        // Analog
-        register(new PartDef("resistor", "Resistor", "Analog", "R ohm", "R",
+        register(new PartDef("resistor", "Resistor", "Analog", "R",
                 List.of(analog("a", 0, 0), analog("b", 4, 0)),
                 List.of(positive("resistance", "Resistance", "1k", "Ω")),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, false, "resistance", ctx -> {
@@ -105,7 +105,7 @@ public final class Parts {
                     ctx.add(r);
                     return fixed(r);
                 }));
-        register(new PartDef("capacitor", "Capacitor", "Analog", "C farad", "C",
+        register(new PartDef("capacitor", "Capacitor", "Analog", "C",
                 List.of(analog("a", 0, 0), analog("b", 4, 0)),
                 List.of(positive("capacitance", "Capacitance", "1u", "F"),
                         number("initialVoltage", "Initial voltage", "0", "V")),
@@ -115,7 +115,7 @@ public final class Parts {
                     ctx.add(c);
                     return fixed(c);
                 }));
-        register(new PartDef("inductor", "Inductor", "Analog", "L coil henry", "L",
+        register(new PartDef("inductor", "Inductor", "Analog", "L",
                 List.of(analog("a", 0, 0), analog("b", 4, 0)),
                 List.of(positive("inductance", "Inductance", "1m", "H"),
                         number("initialCurrent", "Initial current", "0", "A")),
@@ -125,12 +125,12 @@ public final class Parts {
                     ctx.add(l);
                     return fixed(l);
                 }));
-        register(new PartDef("dc-voltage", "DC voltage source", "Sources", "battery supply V", "V",
+        register(new PartDef("dc-voltage", "DC voltage source", "Sources", "V",
                 List.of(analog("+", 0, 0), analog("−", 4, 0)),
                 List.of(number("voltage", "Voltage", "5", "V")),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, true, "voltage",
                 ctx -> twoPinSource(ctx, p -> new Waveform.Dc(p.number("voltage")))));
-        register(new PartDef("ac-voltage", "AC (sine) source", "Sources", "sine wave signal generator V", "V",
+        register(new PartDef("ac-voltage", "AC (sine) source", "Sources", "V",
                 List.of(analog("+", 0, 0), analog("−", 4, 0)),
                 List.of(positive("amplitude", "Amplitude", "1", "V"),
                         positive("frequency", "Frequency", "1k", "Hz"),
@@ -138,12 +138,12 @@ public final class Parts {
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, true, "frequency",
                 ctx -> twoPinSource(ctx, p -> new Waveform.Sine(
                         p.number("amplitude"), p.number("frequency"), p.number("offset")))));
-        register(new PartDef(GROUND, "Ground", "Sources", "GND 0V earth common", "GND",
+        register(new PartDef(GROUND, "Ground", "Sources", "GND",
                 List.of(analog("gnd", 0, 0)), List.of(),
                 new int[] {-1, 0, 1, 2}, new int[][] {{0, -1}}, false, null, ctx -> Binding.NONE));
-        register(new PartDef("switch", "Switch", "Analog", "SPST toggle button", "S",
+        register(new PartDef("switch", "Switch", "Analog", "S",
                 List.of(analog("a", 0, 0), analog("b", 4, 0)),
-                List.of(flag("closed", "Closed", false)),
+                List.of(flag("closed", "Closed at start", false)),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, false, null, ctx -> {
                     Switch s = new Switch(ctx.name(), ctx.node(0), ctx.node(1), ctx.flag("closed"));
                     ctx.add(s);
@@ -153,11 +153,10 @@ public final class Parts {
                         @Override public boolean isOn() { return s.isClosed(); }
                         @Override public void toggle(Simulator sim) {
                             s.setClosed(!s.isClosed());
-                            sim.analog().markDiscontinuity();
                         }
                     };
                 }));
-        register(new PartDef("diode", "Diode", "Analog", "D rectifier silicon", "D",
+        register(new PartDef("diode", "Diode", "Analog", "D",
                 List.of(analog("anode", 0, 0), analog("cathode", 4, 0)),
                 List.of(positive("is", "Saturation current", "10f", "A"),
                         positive("n", "Emission coefficient", "1", "")),
@@ -166,15 +165,15 @@ public final class Parts {
                     ctx.add(d);
                     return fixed(d);
                 }));
-        register(new PartDef(LED, "LED", "Analog", "light emitting diode lamp", "D",
+        register(new PartDef(LED, "LED", "Analog", "D",
                 List.of(analog("anode", 0, 0), analog("cathode", 4, 0)),
                 List.of(choice("color", "Colour", List.of("red", "green", "yellow", "blue", "white"))),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, false, "color", ctx -> {
-                    Diode d = new Diode(ctx.name(), ctx.node(0), ctx.node(1), ledSaturationCurrent(ctx.text("color")), 2);
+                    Diode d = new Diode(ctx.name(), ctx.node(0), ctx.node(1), ledSaturationCurrent(), ledEmission(ctx.text("color")));
                     ctx.add(d);
                     return fixed(d);
                 }));
-        register(new PartDef("opamp", "Op-amp (ideal)", "Analog", "operational amplifier comparator", "U",
+        register(new PartDef("opamp", "Op-amp (ideal)", "Analog", "U",
                 List.of(analog("+", 0, -1), analog("−", 0, 1), analog("out", 4, 0)),
                 List.of(positive("gain", "Open-loop gain", "100k", ""),
                         number("vPos", "Positive rail", "15", "V"),
@@ -185,31 +184,30 @@ public final class Parts {
                     ctx.add(op);
                     return fixed(op);
                 }));
-        register(new PartDef(AMMETER, "Current probe (ammeter)", "Measure", "current meter A probe", "A",
+        register(new PartDef(AMMETER, "Current probe (ammeter)", "Measure", "A",
                 List.of(analog("in", 0, 0), analog("out", 4, 0)), List.of(),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, true, null, ctx -> {
                     VoltageSource s = new VoltageSource(ctx.name(), ctx.node(0), ctx.node(1), new Waveform.Dc(0));
                     ctx.add(s);
                     return fixed(s);
                 }));
-        register(new PartDef(VOLTAGE_PROBE, "Voltage probe", "Measure", "voltmeter scope channel P", "P",
+        register(new PartDef(VOLTAGE_PROBE, "Voltage probe", "Measure", "P",
                 List.of(analog("in", 0, 0)), List.of(),
                 new int[] {0, -2, 2, 0}, NO_PATH, false, null, ctx -> Binding.NONE));
 
-        // Digital
         for (Gate.Type t : List.of(Gate.Type.AND, Gate.Type.OR, Gate.Type.XOR)) {
-            register(new PartDef(t.name().toLowerCase(Locale.ROOT), t.name() + " gate", "Logic", "logic gate", "G",
+            register(new PartDef(t.name().toLowerCase(Locale.ROOT), t.name() + " gate", "Logic", "G",
                     List.of(in("A", 0, -1), in("B", 0, 1), out("Y", 4, 0)), List.of(delay),
                     new int[] {0, -2, 4, 2}, NO_PATH, false, null, ctx -> gate(ctx, t, 2)));
         }
-        register(new PartDef("not", "NOT gate (inverter)", "Logic", "inverter logic gate", "G",
+        register(new PartDef("not", "NOT gate (inverter)", "Logic", "G",
                 List.of(in("A", 0, 0), out("Y", 4, 0)), List.of(delay),
                 TWO_PIN_BOUNDS, NO_PATH, false, null, ctx -> gate(ctx, Gate.Type.NOT, 1)));
-        register(new PartDef("buffer", "Buffer", "Logic", "logic gate", "G",
+        register(new PartDef("buffer", "Buffer", "Logic", "G",
                 List.of(in("A", 0, 0), out("Y", 4, 0)), List.of(delay),
                 TWO_PIN_BOUNDS, NO_PATH, false, null, ctx -> gate(ctx, Gate.Type.BUFFER, 1)));
-        register(new PartDef("logic-switch", "Logic switch", "Logic", "input toggle 0 1 button", "SW",
-                List.of(out("Y", 2, 0)), List.of(flag("on", "On (1)", false)),
+        register(new PartDef("logic-switch", "Logic switch", "Logic", "SW",
+                List.of(out("Y", 2, 0)), List.of(flag("on", "On (1) at start", false)),
                 new int[] {-1, -1, 2, 1}, NO_PATH, false, null, ctx -> {
                     LogicInput in = new LogicInput(ctx.name(), ctx.net(0), ctx.flag("on"));
                     ctx.add(in);
@@ -219,23 +217,23 @@ public final class Parts {
                         @Override public void toggle(Simulator sim) { in.set(sim.digital(), !in.isHigh()); }
                     };
                 }));
-        register(new PartDef("clock", "Clock", "Logic", "oscillator square pulse timer", "CLK",
+        register(new PartDef("clock", "Clock", "Logic", "CLK",
                 List.of(out("Y", 2, 0)), List.of(positive("frequency", "Frequency", "1", "Hz")),
                 new int[] {-1, -1, 2, 1}, NO_PATH, false, "frequency", ctx -> {
                     ctx.add(new Clock(ctx.name(), ctx.net(0), ctx.number("frequency")));
                     return Binding.NONE;
                 }));
-        register(new PartDef(LAMP, "Lamp", "Logic", "output light indicator", "L",
+        register(new PartDef(LAMP, "Lamp", "Logic", "L",
                 List.of(in("A", 0, 0)), List.of(),
                 new int[] {0, -1, 3, 1}, NO_PATH, false, null, ctx -> Binding.NONE));
-        register(new PartDef("dff", "D flip-flop", "Logic", "register latch memory edge", "FF",
+        register(new PartDef("dff", "D flip-flop", "Logic", "FF",
                 List.of(in("D", 0, 0), in("CLK", 0, 2), out("Q", 5, 0), out("Q̅", 5, 2)), List.of(delay),
                 new int[] {0, -1, 5, 3}, NO_PATH, false, null, ctx -> {
                     ctx.add(new FlipFlop(ctx.name(), FlipFlop.Type.D, new int[] {ctx.net(0), ctx.net(1)},
                             ctx.net(2), ctx.net(3), ctx.number("delay")));
                     return Binding.NONE;
                 }));
-        register(new PartDef("jkff", "JK flip-flop", "Logic", "toggle register memory edge", "FF",
+        register(new PartDef("jkff", "JK flip-flop", "Logic", "FF",
                 List.of(in("J", 0, 0), in("CLK", 0, 1), in("K", 0, 2), out("Q", 5, 0), out("Q̅", 5, 2)), List.of(delay),
                 new int[] {0, -1, 5, 3}, NO_PATH, false, null, ctx -> {
                     ctx.add(new FlipFlop(ctx.name(), FlipFlop.Type.JK, new int[] {ctx.net(0), ctx.net(1), ctx.net(2)},

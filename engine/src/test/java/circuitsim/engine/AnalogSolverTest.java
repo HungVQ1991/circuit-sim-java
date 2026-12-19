@@ -170,7 +170,6 @@ class AnalogSolverTest {
         s.solveDc();
         assertEquals(0, s.voltage(2), 1e-3);
         sw.setClosed(true);
-        s.markDiscontinuity();
         s.advance(1e-6);
         assertWithin1Percent(5, s.voltage(2));
     }
@@ -194,7 +193,6 @@ class AnalogSolverTest {
         s.solveDc();
         assertWithin1Percent(15.0, s.voltage(3));
         v.setWaveform(new Waveform.Dc(1));
-        s.markDiscontinuity();
         s.advance(1e-5);
         assertWithin1Percent(2.0, s.voltage(3));
     }

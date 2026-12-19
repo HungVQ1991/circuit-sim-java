@@ -13,8 +13,6 @@ public abstract class DigitalElement {
     private double delay;
     final Logic[] scheduled;
     final Logic[] driven;
-    final long[] pendingSeq;
-    long pendingWakeSeq;
 
     protected DigitalElement(String name, int[] inputs, int[] outputs, double delay) {
         this.name = name;
@@ -22,7 +20,6 @@ public abstract class DigitalElement {
         this.outputs = outputs.clone();
         this.scheduled = new Logic[outputs.length];
         this.driven = new Logic[outputs.length];
-        this.pendingSeq = new long[outputs.length];
         setDelay(delay);
         clearOutputs();
     }
@@ -39,8 +36,6 @@ public abstract class DigitalElement {
     final void clearOutputs() {
         Arrays.fill(scheduled, Logic.Z);
         Arrays.fill(driven, Logic.Z);
-        Arrays.fill(pendingSeq, 0L);
-        pendingWakeSeq = 0L;
     }
 
     boolean isCombinational() { return false; }

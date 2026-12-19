@@ -21,15 +21,11 @@ public record Component(String id, String type, int x, int y, int rotation, Map<
         properties = Collections.unmodifiableMap(copy);
     }
 
-    public Point position() { return new Point(x, y); }
-
     public String property(String key) { return properties.get(key); }
 
     public Component withPosition(int nx, int ny) { return new Component(id, type, nx, ny, rotation, properties); }
 
     public Component withRotation(int r) { return new Component(id, type, x, y, r, properties); }
-
-    public Component withId(String newId) { return new Component(newId, type, x, y, rotation, properties); }
 
     public Component withProperty(String key, String value) {
         Map<String, String> p = new LinkedHashMap<>(properties);

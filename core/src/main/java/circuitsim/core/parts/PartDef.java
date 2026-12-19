@@ -17,7 +17,7 @@ import java.util.Map;
  * @param sourceLike true for ideal voltage sources and ammeters (checked for shorts and loops)
  * @param mainValue  property shown next to the symbol, or null
  */
-public record PartDef(String id, String name, String category, String keywords, String prefix,
+public record PartDef(String id, String name, String category, String prefix,
                       List<PinDef> pins, List<PropertyDef> properties, int[] bounds, int[][] dcPaths,
                       boolean sourceLike, String mainValue, Builder builder) {
 

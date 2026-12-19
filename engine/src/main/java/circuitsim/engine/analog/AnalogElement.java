@@ -37,7 +37,4 @@ public abstract class AnalogElement {
 
     /** Current flowing into pin 0 and through the element to pin 1 (amperes). */
     public abstract double current(AnalogState s);
-
-    /** Next time after t where the element changes abruptly; the solver steps exactly onto it. */
-    public double nextBreakpoint(double t) { return Double.POSITIVE_INFINITY; }
 }

@@ -215,37 +215,35 @@ public final class CircuitSimApp extends Application {
         showProblems(CircuitCompiler.check(doc.circuit()));
     }
 
+    /** Called on the JavaFX thread: the simulation runs there too. */
     private void simulationStateChanged(SimulationController.State state, String message, List<Problem> list) {
-        Runnable update = () -> {
-            stateLabel.setText(switch (state) {
-                case RUNNING -> "● Running";
-                case PAUSED -> "❚❚ Paused";
-                case FAILED -> "✖ Stopped by an error";
-                case STOPPED -> "■ Stopped";
-            });
-            runButton.setText(state == SimulationController.State.RUNNING ? "❚❚ Pause" : "▶ Run");
-            status.setText(message);
-            boolean errors = list.stream().anyMatch(Problem::isError);
-            if (state == SimulationController.State.FAILED || errors) {
-                showProblems(list);
-                bottomTabs.getSelectionModel().select(problemsTab);
-            } else if (state == SimulationController.State.RUNNING || state == SimulationController.State.PAUSED) {
-                showProblems(list);
-            }
-            if (state == SimulationController.State.STOPPED || state == SimulationController.State.FAILED) {
-                timeLabel.setText(state == SimulationController.State.FAILED ? timeLabel.getText() : "t = 0 s");
-                canvas.redraw();
-                properties.refreshReadings();
-            }
-        };
-        if (Platform.isFxApplicationThread()) update.run();
-        else Platform.runLater(update);
+        stateLabel.setText(switch (state) {
+            case RUNNING -> "● Running";
+            case PAUSED -> "❚❚ Paused";
+            case FAILED -> "✖ Stopped by an error";
+            case STOPPED -> "■ Stopped";
+        });
+        runButton.setText(state == SimulationController.State.RUNNING ? "❚❚ Pause" : "▶ Run");
+        status.setText(message);
+        boolean errors = list.stream().anyMatch(Problem::isError);
+        if (state == SimulationController.State.FAILED || errors) {
+            showProblems(list);
+            bottomTabs.getSelectionModel().select(problemsTab);
+        } else if (state == SimulationController.State.RUNNING || state == SimulationController.State.PAUSED) {
+            showProblems(list);
+        }
+        if (state == SimulationController.State.STOPPED || state == SimulationController.State.FAILED) {
+            timeLabel.setText(state == SimulationController.State.FAILED ? timeLabel.getText() : "t = 0 s");
+            canvas.redraw();
+            properties.refreshReadings();
+        }
     }
 
     private void startTimers() {
         uiTimer = new AnimationTimer() {
             @Override
             public void handle(long now) {
+                sim.tick();
                 Snapshot s = sim.latest();
                 if (s != shownSnapshot) {
                     shownSnapshot = s;

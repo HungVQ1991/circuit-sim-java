@@ -49,9 +49,6 @@ public final class AnalogSolver {
         for (AnalogElement e : elements) e.reset();
     }
 
-    /** Call after an abrupt change (switch toggled, value edited). */
-    public void markDiscontinuity() {}
-
     public double time() { return st.time; }
 
     public int nodeCount() { return mna.nodes + 1; }
@@ -68,17 +65,10 @@ public final class AnalogSolver {
         }
     }
 
-    public double nextBreakpoint(double t) {
-        double bp = Double.POSITIVE_INFINITY;
-        for (AnalogElement e : elements) bp = Math.min(bp, e.nextBreakpoint(t));
-        return bp;
-    }
-
     /** Solves the DC operating point at the current time and makes it the start of transient analysis. */
     public void solveDc() throws SimulationException {
         st.dc = true;
         st.dt = 0;
-        st.stepStart = st.time;
         st.x = st.prev.clone();
         st.sourceScale = 1;
         if (!newton(false)) {
@@ -95,20 +85,10 @@ public final class AnalogSolver {
         accept();
     }
 
-    /** Advances the transient analysis by dt, splitting at source breakpoints and halving if Newton fails. */
+    /** Advances the transient analysis by dt, halving the step if Newton fails. */
     public void advance(double dt) throws SimulationException {
         if (!(dt > 0) || !Double.isFinite(dt)) throw new IllegalArgumentException("Time step must be positive");
-        double target = st.time + dt;
-        double eps = Math.min(dt * 0.25, Math.max(Math.ulp(target), dt * 1e-12));
-        while (st.time < target - eps) {
-            double lookEps = Math.max(Math.ulp(st.time), dt * 1e-15);
-            double bp = nextBreakpoint(st.time + lookEps);
-            double next = Math.min(target, bp);
-            double stepDt = next - st.time;
-            if (stepDt <= 0) break;
-            advanceSegment(stepDt, 0);
-            if (Math.abs(st.time - bp) <= Math.max(eps, lookEps)) markDiscontinuity();
-        }
+        advanceSegment(dt, 0);
     }
 
     private void advanceSegment(double dt, int depth) throws SimulationException {
@@ -121,11 +101,10 @@ public final class AnalogSolver {
     }
 
     private boolean tryStep(double dt) throws SimulationException {
-        double t0 = st.time, prevDt = st.dt, prevStepStart = st.stepStart;
+        double t0 = st.time, prevDt = st.dt;
         boolean prevDc = st.dc;
         st.dc = false;
         st.dt = dt;
-        st.stepStart = t0;
         st.time = t0 + dt;
         st.x = st.prev.clone();
         boolean accepted = false;
@@ -140,7 +119,6 @@ public final class AnalogSolver {
             if (!accepted) {
                 st.time = t0;
                 st.dt = prevDt;
-                st.stepStart = prevStepStart;
                 st.dc = prevDc;
             }
         }
@@ -162,11 +140,9 @@ public final class AnalogSolver {
             for (int i = 0; i < mna.nodes; i++) mna.a[i][i] += GMIN;
             st.limited = false;
             for (AnalogElement e : elements) e.stamp(mna, st);
-            double[] rhs = mna.b.clone();
-            double[][] a = new double[mna.size][];
-            for (int i = 0; i < mna.size; i++) a[i] = mna.a[i].clone();
+            double[] rhs = mna.b.clone();   // becomes the new solution guess st.x
             try {
-                LuSolver.solve(a, rhs);
+                LuSolver.solve(mna.a, rhs);     // mna.a is rebuilt by clear() + stamp() every iteration
             } catch (LuSolver.SingularException ex) {
                 String who = unknownName(ex.column);
                 SimulationException err = new SimulationException(

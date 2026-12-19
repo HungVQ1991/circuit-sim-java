@@ -2,7 +2,7 @@ package circuitsim.engine.digital;
 
 /** A switch the user toggles to drive 0 or 1. */
 public class LogicInput extends DigitalElement {
-    private boolean initial;
+    private final boolean initial;
     private boolean high;
 
     public LogicInput(String name, int output, boolean initial) {
@@ -17,12 +17,6 @@ public class LogicInput extends DigitalElement {
     public void set(DigitalSimulator sim, boolean high) {
         this.high = high;
         sim.poke(this);
-    }
-
-    /** Updates both the current and initial switch position (used when editing properties live). */
-    public void setInitial(DigitalSimulator sim, boolean high) {
-        this.initial = high;
-        set(sim, high);
     }
 
     @Override

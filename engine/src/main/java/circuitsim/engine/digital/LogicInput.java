@@ -19,12 +19,6 @@ public class LogicInput extends DigitalElement {
         sim.poke(this);
     }
 
-    /** Updates both the current and initial switch position (used when editing properties live). */
-    public void setInitial(DigitalSimulator sim, boolean high) {
-        this.initial = high;
-        set(sim, high);
-    }
-
     @Override
     protected void reset() { high = initial; }
 

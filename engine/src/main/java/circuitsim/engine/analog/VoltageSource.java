@@ -16,7 +16,7 @@ public class VoltageSource extends AnalogElement {
 
     @Override
     public void stamp(Mna m, AnalogState s) {
-        double v = s.isDc() ? waveform.value(s.time()) : waveform.valueAtStepEnd(s.stepStart(), s.time());
+        double v = waveform.value(s.time());
         m.voltageSource(n[0], n[1], branch, v * s.sourceScale());
     }
 
@@ -25,7 +25,4 @@ public class VoltageSource extends AnalogElement {
     public double current(AnalogState s) {
         return s.branch(branch);
     }
-
-    @Override
-    public double nextBreakpoint(double t) { return waveform.nextBreakpoint(t); }
 }

@@ -4,11 +4,6 @@ package circuitsim.engine.analog;
 public sealed interface Waveform {
     double value(double t);
 
-    /** Value used at the end of an integration step [tStart, tEnd] (defaults to {@link #value(double)}). */
-    default double valueAtStepEnd(double tStart, double tEnd) { return value(tEnd); }
-
-    default double nextBreakpoint(double t) { return Double.POSITIVE_INFINITY; }
-
     record Dc(double level) implements Waveform {
         public Dc {
             if (!Double.isFinite(level)) throw new IllegalArgumentException("DC level must be finite");

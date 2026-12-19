@@ -6,12 +6,23 @@ import circuitsim.core.parts.Values;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class ValuesTest {
+    @Test
+    void detectsWhetherAUnitWasTyped() {
+        for (String v : new String[] {"10uf", "10uF", "5v", "5V", "1khz", "1kHz", "100ohm", "100ohms", "47 Ω", "1F"}) {
+            assertTrue(Values.hasUnit(v), v);
+        }
+        for (String v : new String[] {"10f", "4.7k", "1m", "2meg", "5", "abc", "", null}) {
+            assertFalse(Values.hasUnit(v), String.valueOf(v));
+        }
+    }
+
     @Test
     void parsesEngineeringSuffixes() {
         assertEquals(4700, Values.parse("4.7k"), 1e-9);

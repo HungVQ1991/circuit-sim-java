@@ -291,13 +291,8 @@ final class Symbols {
                 String v = c.property(def.mainValue());
                 var p = def.property(def.mainValue());
                 if (p.kind() == circuitsim.core.parts.PropertyDef.Kind.CHOICE) yield c.id() + " " + v;
-                yield c.id() + " " + (v == null ? "" : v.strip()) + (p.unit().isEmpty() || v == null || endsWithUnit(v, p.unit()) ? "" : p.unit());
+                yield c.id() + " " + (v == null ? "" : v.strip()) + (p.unit().isEmpty() || v == null || Values.hasUnit(v) ? "" : p.unit());
             }
         };
-    }
-
-    private static boolean endsWithUnit(String v, String unit) {
-        String s = v.strip();
-        return s.endsWith(unit) || (unit.equals("Ω") && s.toLowerCase().endsWith("ohm"));
     }
 }

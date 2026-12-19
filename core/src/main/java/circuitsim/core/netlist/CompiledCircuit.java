@@ -58,9 +58,11 @@ public final class CompiledCircuit {
         return b != null && b.toggleable();
     }
 
-    public void toggle(String componentId) {
+    public void toggle(String componentId) throws SimulationException {
         Binding b = bindings.get(componentId);
-        if (b != null && b.toggleable()) b.toggle(simulator);
+        if (b == null || !b.toggleable()) return;
+        b.toggle(simulator);
+        if (simulator.digital() != null) simulator.digital().runUntil(simulator.time());
     }
 
     public Snapshot snapshot() {

@@ -25,6 +25,12 @@ public final class Values {
         return v;
     }
 
+    public static boolean hasUnit(String text) {
+        if (text == null) return false;
+        Matcher m = NUMBER.matcher(text);
+        return m.matches() && m.group(3) != null;
+    }
+
     private static double multiplier(String p) {
         if (p.equalsIgnoreCase("meg")) return 1e6;
         return switch (p) {

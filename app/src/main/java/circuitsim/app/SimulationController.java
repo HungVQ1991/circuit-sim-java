@@ -62,7 +62,12 @@ final class SimulationController {
 
     void toggle(String componentId) {
         if (!isActive() || compiled == null) return;
-        compiled.toggle(componentId);
+        try {
+            compiled.toggle(componentId);
+        } catch (SimulationException e) {
+            fail(e);
+            return;
+        }
         latest = compiled.snapshot();
     }
 

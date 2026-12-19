@@ -82,9 +82,16 @@ public final class Parts {
         return Binding.NONE;
     }
 
-    private static double ledSaturationCurrent(String color) {
+    private static final double LED_CURRENT_AT_VF = 0.01;
+    private static final double LED_EXP_ARG_AT_VF = 30;
+
+    private static double ledEmission(String color) {
         double vf = LED_COLORS.getOrDefault(color, 1.8);
-        return 0.01 / Math.exp(vf / (2 * 0.025852));
+        return vf / (LED_EXP_ARG_AT_VF * 0.025852);
+    }
+
+    private static double ledSaturationCurrent() {
+        return LED_CURRENT_AT_VF / Math.exp(LED_EXP_ARG_AT_VF);
     }
 
     static {
@@ -136,7 +143,7 @@ public final class Parts {
                 new int[] {-1, 0, 1, 2}, new int[][] {{0, -1}}, false, null, ctx -> Binding.NONE));
         register(new PartDef("switch", "Switch", "Analog", "S",
                 List.of(analog("a", 0, 0), analog("b", 4, 0)),
-                List.of(flag("closed", "Closed", false)),
+                List.of(flag("closed", "Closed at start", false)),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, false, null, ctx -> {
                     Switch s = new Switch(ctx.name(), ctx.node(0), ctx.node(1), ctx.flag("closed"));
                     ctx.add(s);
@@ -162,7 +169,7 @@ public final class Parts {
                 List.of(analog("anode", 0, 0), analog("cathode", 4, 0)),
                 List.of(choice("color", "Colour", List.of("red", "green", "yellow", "blue", "white"))),
                 TWO_PIN_BOUNDS, TWO_PIN_PATH, false, "color", ctx -> {
-                    Diode d = new Diode(ctx.name(), ctx.node(0), ctx.node(1), ledSaturationCurrent(ctx.text("color")), 2);
+                    Diode d = new Diode(ctx.name(), ctx.node(0), ctx.node(1), ledSaturationCurrent(), ledEmission(ctx.text("color")));
                     ctx.add(d);
                     return fixed(d);
                 }));
@@ -200,7 +207,7 @@ public final class Parts {
                 List.of(in("A", 0, 0), out("Y", 4, 0)), List.of(delay),
                 TWO_PIN_BOUNDS, NO_PATH, false, null, ctx -> gate(ctx, Gate.Type.BUFFER, 1)));
         register(new PartDef("logic-switch", "Logic switch", "Logic", "SW",
-                List.of(out("Y", 2, 0)), List.of(flag("on", "On (1)", false)),
+                List.of(out("Y", 2, 0)), List.of(flag("on", "On (1) at start", false)),
                 new int[] {-1, -1, 2, 1}, NO_PATH, false, null, ctx -> {
                     LogicInput in = new LogicInput(ctx.name(), ctx.net(0), ctx.flag("on"));
                     ctx.add(in);
